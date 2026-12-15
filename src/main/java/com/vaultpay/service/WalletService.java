@@ -6,7 +6,7 @@ import com.vaultpay.dto.WalletResponse;
 
 public interface WalletService {
 
-    // Create new wallet
+    // Create a new wallet for customer
     WalletResponse createWallet(Long userId);
 
     // Check wallet balance
@@ -15,8 +15,14 @@ public interface WalletService {
     // Get complete wallet details
     WalletResponse getWalletDetails(Long userId);
 
+    // Get specific wallet by wallet ID
+    WalletResponse getWalletById(
+            Long userId,
+            Long walletId);
+
     // Add money to wallet
     WalletResponse topUpWallet(
             Long userId,
+            Long walletId,
             TopUpRequest request);
 }

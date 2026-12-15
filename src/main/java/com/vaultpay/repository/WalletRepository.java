@@ -8,17 +8,32 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import jakarta.persistence.LockModeType;
-
 import com.vaultpay.entity.Wallet;
 
-public interface WalletRepository extends JpaRepository<Wallet, Long> {
+import jakarta.persistence.LockModeType;
 
-    Optional<Wallet> findByUser_UserId(Long userId);
+public interface WalletRepository
+        extends JpaRepository<Wallet, Long> {
 
-    boolean existsByUser_UserId(Long userId);
+    // Find wallet by owner
+    Optional<Wallet> findFirstByOwner_Id(Long userId);
 
+    // Check whether customer already has a wallet
+    boolean existsByOwner_Id(Long userId);
+
+    // Find a specific wallet belonging to a customer
+    Optional<Wallet> findByIdAndOwner_Id(
+            Long walletId,
+            Long userId);
+
+    // Fetch wallet with pessimistic write lock
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT w FROM Wallet w WHERE w.walletId = :walletId")
-    Optional<Wallet> findByIdForUpdate(@Param("walletId") Long walletId);
+    @Query("""
+           SELECT w FROM Wallet w
+           WHERE w.id = :walletId
+           AND w.owner.id = :userId
+           """)
+    Optional<Wallet> findByIdAndOwner_IdForUpdate(
+            @Param("walletId") Long walletId,
+            @Param("userId") Long userId);
 }

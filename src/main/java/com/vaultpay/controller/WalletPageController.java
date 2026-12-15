@@ -16,20 +16,20 @@ import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
 import com.vaultpay.service.WalletService;
 
+import lombok.RequiredArgsConstructor;
+
 @Controller
 @RequestMapping("/wallet")
+@RequiredArgsConstructor
 public class WalletPageController {
 
     private final WalletService walletService;
 
-    public WalletPageController(WalletService walletService) {
-        this.walletService = walletService;
-    }
-
     // 1. Wallet Dashboard
     @GetMapping("/dashboard/{userId}")
     public String showDashboard(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            Model model) {
 
         WalletResponse wallet =
                 walletService.getWalletDetails(userId);
@@ -43,7 +43,8 @@ public class WalletPageController {
     // 2. Wallet Balance
     @GetMapping("/balance/{userId}")
     public String showBalance(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            Model model) {
 
         WalletResponse wallet =
                 walletService.getWalletBalance(userId);
@@ -54,42 +55,58 @@ public class WalletPageController {
         return "wallet/wallet-balance";
     }
 
-    // 3. Wallet Details
-    @GetMapping("/details/{userId}")
+    // 3. Specific Wallet Details
+    @GetMapping("/details/{userId}/{walletId}")
     public String showDetails(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            @PathVariable Long walletId,
+            Model model) {
 
         WalletResponse wallet =
-                walletService.getWalletDetails(userId);
+                walletService.getWalletById(userId, walletId);
 
         model.addAttribute("wallet", wallet);
         model.addAttribute("userId", userId);
+        model.addAttribute("walletId", walletId);
 
         return "wallet/wallet-details";
     }
 
     // 4. Display Add Money Page
-    @GetMapping("/add-money/{userId}")
+    @GetMapping("/add-money/{userId}/{walletId}")
     public String showAddMoneyPage(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            @PathVariable Long walletId,
+            Model model) {
 
+        WalletResponse wallet =
+                walletService.getWalletById(userId, walletId);
+
+        model.addAttribute("wallet", wallet);
         model.addAttribute("userId", userId);
+        model.addAttribute("walletId", walletId);
 
         return "wallet/add-money";
     }
 
     // 5. Process Add Money Request
-    @PostMapping("/add-money/{userId}")
+    @PostMapping("/add-money/{userId}/{walletId}")
     public String addMoney(
             @PathVariable Long userId,
+            @PathVariable Long walletId,
             @RequestParam BigDecimal amount,
             RedirectAttributes redirectAttributes) {
 
         try {
+
             TopUpRequest request = new TopUpRequest();
             request.setAmount(amount);
 
-            walletService.topUpWallet(userId, request);
+            walletService.topUpWallet(
+                    userId,
+                    walletId,
+                    request
+            );
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
@@ -103,7 +120,8 @@ public class WalletPageController {
                     "errorMessage",
                     ex.getMessage());
 
-            return "redirect:/wallet/add-money/" + userId;
+            return "redirect:/wallet/add-money/"
+                    + userId + "/" + walletId;
         }
     }
 }
