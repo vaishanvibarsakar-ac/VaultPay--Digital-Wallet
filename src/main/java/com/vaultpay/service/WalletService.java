@@ -15,8 +15,12 @@ public interface WalletService {
     // Get complete wallet details
     WalletResponse getWalletDetails(Long userId);
 
-    // Add money to wallet
+    // Get specific wallet
+    WalletResponse getWalletById(Long userId, Long walletId);
+
+    // Add money to specific wallet
     WalletResponse topUpWallet(
             Long userId,
+            Long walletId,
             TopUpRequest request);
 }

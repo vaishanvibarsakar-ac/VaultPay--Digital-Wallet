@@ -46,7 +46,6 @@ public class LedgerEntry {
 	@Column(nullable = false, precision = 19, scale = 4, updatable = false)
 	private BigDecimal balanceAfter;
 	
-	@Column(nullable = false, updatable = false)
-	private Instant createdAt;
+	
 	
 }
