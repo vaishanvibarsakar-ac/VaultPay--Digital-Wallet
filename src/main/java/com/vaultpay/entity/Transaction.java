@@ -18,10 +18,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Transaction extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long transactionId;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -43,8 +39,7 @@ public class Transaction extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private TransactionStatus status =
-            TransactionStatus.PENDING;
+    private TransactionStatus status = TransactionStatus.PENDING;
 
     @Column(unique = true, nullable = false, length = 100)
     private String referenceNumber;
@@ -53,8 +48,7 @@ public class Transaction extends BaseEntity {
     private String description;
 
     @OneToMany(mappedBy = "transaction")
-    private List<LedgerEntry> ledgerEntries =
-            new ArrayList<>();
+    private List<LedgerEntry> ledgerEntries = new ArrayList<>();
 
     @OneToMany(mappedBy = "transaction")
     private List<IdempotencyRecord> idempotencyRecords =

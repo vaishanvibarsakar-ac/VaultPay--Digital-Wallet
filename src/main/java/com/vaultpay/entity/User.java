@@ -1,11 +1,11 @@
 
 package com.vaultpay.entity;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,11 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class User {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long userId;
+public class User extends BaseEntity {
 
     @Column(nullable = false, length = 100)
     private String fullName;
@@ -35,16 +31,11 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Role role;
+    private Role role = Role.CUSTOMER;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private UserStatus status;
-
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
+    private UserStatus status = UserStatus.ACTIVE;
 
     @OneToMany(mappedBy = "owner")
     private List<Wallet> wallets = new ArrayList<>();
@@ -61,7 +52,4 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<IdempotencyRecord> idempotencyRecords =
             new ArrayList<>();
-
-   
-   
 }

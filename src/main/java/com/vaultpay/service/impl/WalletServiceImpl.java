@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
+import com.vaultpay.entity.Role;
 import com.vaultpay.entity.User;
 import com.vaultpay.entity.Wallet;
 import com.vaultpay.entity.WalletStatus;
@@ -33,9 +34,16 @@ public class WalletServiceImpl implements WalletService {
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
-        if (user.getRole() != com.vaultpay.entity.Role.CUSTOMER) {
+        if (user.getRole() != Role.CUSTOMER) {
             throw new RuntimeException(
                     "Only customers can create wallets");
+        }
+
+        // Prevent duplicate personal wallets.
+        // Remove this check if you allow multiple personal wallets.
+        if (walletRepository.existsByOwner_Id(userId)) {
+            throw new RuntimeException(
+                    "Wallet already exists");
         }
 
         Wallet wallet = new Wallet();
@@ -56,7 +64,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponse getWalletBalance(Long userId) {
 
         Wallet wallet = walletRepository
-                .findFirstByOwner_UserId(userId)
+                .findFirstByOwner_Id(userId)
                 .orElseThrow(() ->
                         new RuntimeException("Wallet not found"));
 
@@ -69,7 +77,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponse getWalletDetails(Long userId) {
 
         Wallet wallet = walletRepository
-                .findFirstByOwner_UserId(userId)
+                .findFirstByOwner_Id(userId)
                 .orElseThrow(() ->
                         new RuntimeException("Wallet not found"));
 
@@ -84,7 +92,7 @@ public class WalletServiceImpl implements WalletService {
             Long walletId) {
 
         Wallet wallet = walletRepository
-                .findByWalletIdAndOwner_UserId(walletId, userId)
+                .findByIdAndOwner_Id(walletId, userId)
                 .orElseThrow(() ->
                         new RuntimeException("Wallet not found"));
 
@@ -99,25 +107,30 @@ public class WalletServiceImpl implements WalletService {
             TopUpRequest request) {
 
         if (request == null || request.getAmount() == null) {
-            throw new RuntimeException("Top-up amount is required");
+            throw new RuntimeException(
+                    "Top-up amount is required");
         }
 
         BigDecimal amount = request.getAmount();
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("Invalid top-up amount");
+            throw new RuntimeException(
+                    "Invalid top-up amount");
         }
 
+        // Fetch wallet with pessimistic write lock
         Wallet wallet = walletRepository
-                .findByIdAndOwnerForUpdate(walletId, userId)
+                .findByIdAndOwner_IdForUpdate(walletId, userId)
                 .orElseThrow(() ->
                         new RuntimeException("Wallet not found"));
 
         if (wallet.getStatus() != WalletStatus.ACTIVE) {
-            throw new RuntimeException("Wallet is not active");
+            throw new RuntimeException(
+                    "Wallet is not active");
         }
 
-        wallet.setBalance(wallet.getBalance().add(amount));
+        wallet.setBalance(
+                wallet.getBalance().add(amount));
 
         Wallet updatedWallet = walletRepository.save(wallet);
 
@@ -128,13 +141,12 @@ public class WalletServiceImpl implements WalletService {
     private WalletResponse convertToResponse(Wallet wallet) {
 
         return new WalletResponse(
-                wallet.getWalletId(),
-                wallet.getOwner().getUserId(),
+                wallet.getId(),
+                wallet.getOwner().getId(),
                 wallet.getBalance(),
                 wallet.getCurrency(),
                 wallet.getStatus().name(),
-                wallet.getCreatedAt(),
-                wallet.getUpdatedAt()
+                wallet.getCreatedAt()
         );
     }
 }

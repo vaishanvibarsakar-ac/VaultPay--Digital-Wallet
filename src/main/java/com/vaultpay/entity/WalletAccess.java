@@ -22,10 +22,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class WalletAccess extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long accessId;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

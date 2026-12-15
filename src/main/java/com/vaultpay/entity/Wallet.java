@@ -2,11 +2,11 @@
 package com.vaultpay.entity;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -16,13 +16,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Wallet {
+public class Wallet extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long walletId;
-
-    // Wallet owner
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
@@ -37,26 +32,20 @@ public class Wallet {
     @Column(nullable = false, length = 20)
     private WalletStatus status = WalletStatus.ACTIVE;
 
-    // Optimistic locking
     @Version
     private Long version;
 
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    // Shared wallet access
     @OneToMany(mappedBy = "wallet")
     private List<WalletAccess> walletAccesses = new ArrayList<>();
 
-    // Wallet transactions
-    @OneToMany(mappedBy = "wallet")
-    private List<Transaction> transactions = new ArrayList<>();
+    @OneToMany(mappedBy = "sourceWallet")
+    private List<Transaction> outgoingTransactions =
+            new ArrayList<>();
 
-    // Wallet ledger entries
+    @OneToMany(mappedBy = "destinationWallet")
+    private List<Transaction> incomingTransactions =
+            new ArrayList<>();
+
     @OneToMany(mappedBy = "wallet")
     private List<LedgerEntry> ledgerEntries = new ArrayList<>();
-
-   
 }

@@ -13,10 +13,7 @@ import lombok.Setter;
     uniqueConstraints = {
         @UniqueConstraint(
             name = "uk_user_idempotency_key",
-            columnNames = {
-                "user_id",
-                "idempotency_key"
-            }
+            columnNames = {"user_id", "idempotency_key"}
         )
     }
 )
@@ -24,10 +21,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class IdempotencyRecord extends BaseEntity {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idempotencyId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -46,8 +39,8 @@ public class IdempotencyRecord extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private RequestStatus requestStatus =
-            RequestStatus.PROCESSING;
+    private RequestStatus requestStatus = RequestStatus.PROCESSING;
 
-   
+    @Column(nullable = false, length = 64)
+    private String requestHash;
 }
