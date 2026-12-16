@@ -1,0 +1,98 @@
+
+/* General page styling */
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+.page-title {
+    font-weight: 700;
+    color: #212529;
+}
+
+/* Common card styling */
+.custom-card,
+.wallet-card {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+/* Wallet balance */
+.wallet-balance {
+    font-size: 28px;
+    font-weight: 700;
+    color: #198754;
+}
+
+/* Wallet card */
+.wallet-card {
+    background: linear-gradient(135deg, #172554, #2563eb);
+    color: white;
+}
+
+.wallet-card .wallet-balance {
+    color: white;
+    font-size: 32px;
+}
+
+/* Wallet information */
+strong {
+    color: #495057;
+}
+
+.wallet-card strong {
+    color: #e2e8f0;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    padding: 9px 18px;
+}
+
+/* Quick amount buttons */
+.amount-btn {
+    border: 1px solid #0d6efd;
+    background-color: white;
+    color: #0d6efd;
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.amount-btn:hover {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* Form styling */
+.form-control {
+    border-radius: 8px;
+    padding: 11px;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+}
+
+/* Tables */
+.table {
+    background-color: white;
+    vertical-align: middle;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .wallet-balance {
+        font-size: 23px;
+    }
+
+    .custom-card,
+    .wallet-card {
+        padding: 15px;
+    }
+}

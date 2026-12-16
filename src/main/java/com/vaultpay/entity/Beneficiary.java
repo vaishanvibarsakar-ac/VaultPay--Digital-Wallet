@@ -13,10 +13,7 @@ import lombok.Setter;
     uniqueConstraints = {
         @UniqueConstraint(
             name = "uk_user_recipient",
-            columnNames = {
-                "user_id",
-                "recipient_user_id"
-            }
+            columnNames = {"user_id", "recipient_user_id"}
         )
     }
 )
@@ -24,10 +21,6 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Beneficiary extends BaseEntity {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long beneficiaryId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)

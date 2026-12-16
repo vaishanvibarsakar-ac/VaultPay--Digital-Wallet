@@ -1,6 +1,8 @@
+
 package com.vaultpay.entity;
 
 import java.math.BigDecimal;
+<<<<<<< HEAD
 import java.util.Objects;
 
 import jakarta.persistence.Column;
@@ -11,12 +13,18 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+=======
+
+import jakarta.persistence.*;
+
+>>>>>>> origin/main
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@NoArgsConstructor
+@Table(name = "ledger_entries")
 @Getter
+<<<<<<< HEAD
 @Table(name = "ledger_entries")
 public class LedgerEntry extends BaseEntity{
 	
@@ -63,4 +71,29 @@ public class LedgerEntry extends BaseEntity{
         this.balanceAfter = balanceAfter;
     }
 	
+=======
+@Setter
+@NoArgsConstructor
+public class LedgerEntry extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "transaction_id", nullable = false)
+    private Transaction transaction;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "wallet_id", nullable = false)
+    private Wallet wallet;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private LedgerEntryType entryType;
+
+    @Column(nullable = false, precision = 19, scale = 4,
+            updatable = false)
+    private BigDecimal amount;
+
+    @Column(nullable = false, precision = 19, scale = 4,
+            updatable = false)
+    private BigDecimal balanceAfter;
+>>>>>>> origin/main
 }
