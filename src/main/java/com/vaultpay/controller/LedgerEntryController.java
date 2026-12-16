@@ -1,6 +1,6 @@
 package com.vaultpay.controller;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
@@ -35,8 +35,8 @@ public class LedgerEntryController {
 	public String getLedgerEntries(Authentication authentication, 
 			@RequestParam Long walletId,
 			@RequestParam(required = false) LedgerEntryType entryType,
-			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) Instant from,
-			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) Instant to,
+			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime from,
+			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime to,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size,
 			Model model) {
@@ -69,12 +69,12 @@ public class LedgerEntryController {
 		return "ledger/detail";
 	}
 	
-	@GetMapping("/transaction/{referenceCode}")
-	public String getLedgerEntriesByTransaction(Authentication authentication, @PathVariable String referenceCode, Model model) {
+	@GetMapping("/transaction/{referenceNumber}")
+	public String getLedgerEntriesByTransaction(Authentication authentication, @PathVariable String referenceNumber, Model model) {
 		
-		List<LedgerEntryResponse> entries = ledgerService.getLedgerEntriesByTransaction(authentication.getName(), referenceCode);
+		List<LedgerEntryResponse> entries = ledgerService.getLedgerEntriesByTransaction(authentication.getName(), referenceNumber);
 		
-		model.addAttribute("referenceCode", referenceCode);
+		model.addAttribute("referenceNumber", referenceNumber);
 		model.addAttribute("entries", entries);
 		
 		return "ledger/transaction-ledger";
@@ -85,21 +85,21 @@ public class LedgerEntryController {
 	public String getAllLedgerEntriesForAdmin(
 			@RequestParam(required = false) Long walletId,
 			@RequestParam(required = false) Long transactionId,
-			@RequestParam(required = false) String referenceCode,
+			@RequestParam(required = false) String referenceNumber,
 			@RequestParam(required = false) LedgerEntryType entryType,
-			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             Model model
 			) {
 		
 		Pageable pageable = createPageable(page, size);
-		PageResponseDTO<LedgerEntryResponse> pageData = ledgerService.getAllLedgerEntriesForAdmin(walletId, transactionId, referenceCode, entryType, from, to, pageable);
+		PageResponseDTO<LedgerEntryResponse> pageData = ledgerService.getAllLedgerEntriesForAdmin(walletId, transactionId, referenceNumber, entryType, from, to, pageable);
 		
 		model.addAttribute("walletId", walletId);
         model.addAttribute("transactionId", transactionId);
-        model.addAttribute("referenceCode", referenceCode);
+        model.addAttribute("referenceNumber", referenceNumber);
         model.addAttribute("entryType", entryType);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
