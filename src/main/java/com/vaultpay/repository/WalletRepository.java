@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.vaultpay.entity.AccessStatus;
 import com.vaultpay.entity.Wallet;
 
 import jakarta.persistence.LockModeType;
@@ -36,4 +37,16 @@ public interface WalletRepository
     Optional<Wallet> findByIdAndOwner_IdForUpdate(
             @Param("walletId") Long walletId,
             @Param("userId") Long userId);
+    
+    @Query("""
+            SELECT CASE WHEN COUNT(wa) > 0 THEN true ELSE false END
+            FROM WalletAccess wa
+            WHERE wa.wallet.id = :walletId
+              AND LOWER(wa.user.email) = LOWER(:email)
+              AND wa.status = :status
+            """)
+     boolean hasActiveSharedAccess(
+             @Param("walletId") Long walletId,
+             @Param("email") String email,
+             @Param("status") AccessStatus status);
 }
