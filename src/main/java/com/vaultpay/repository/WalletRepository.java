@@ -12,8 +12,7 @@ import com.vaultpay.entity.Wallet;
 
 import jakarta.persistence.LockModeType;
 
-public interface WalletRepository
-        extends JpaRepository<Wallet, Long> {
+public interface WalletRepository extends JpaRepository<Wallet, Long> {
 
     // Find wallet by owner
     Optional<Wallet> findFirstByOwner_Id(Long userId);

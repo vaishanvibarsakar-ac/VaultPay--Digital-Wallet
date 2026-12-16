@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- Common Wallet Navigation Bar -->
+    <nav th:fragment="navbar"
+         class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+        <div class="container">
+
+            <!-- Project Name -->
+            <a class="navbar-brand fw-bold"
+               th:href="@{/wallet/dashboard/{userId}(userId=${userId})}">
+                VaultPay
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#walletNavbar"
+                    aria-controls="walletNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse"
+                 id="walletNavbar">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <!-- Dashboard -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:href="@{/wallet/dashboard/{userId}(userId=${userId})}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <!-- Wallet Balance -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:href="@{/wallet/balance/{userId}(userId=${userId})}">
+                            Wallet Balance
+                        </a>
+                    </li>
+
+                    <!-- Add Money -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:if="${wallet != null}"
+                           th:href="@{/wallet/add-money/{userId}/{walletId}
+                           (userId=${userId},walletId=${wallet.walletId})}">
+                            Add Money
+                        </a>
+                    </li>
+
+                    <!-- Wallet Details -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:if="${wallet != null}"
+                           th:href="@{/wallet/details/{userId}/{walletId}
+                           (userId=${userId},walletId=${wallet.walletId})}">
+                            Wallet Details
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+</body>
+</html>

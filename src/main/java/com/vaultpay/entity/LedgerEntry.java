@@ -1,51 +1,38 @@
+
 package com.vaultpay.entity;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@NoArgsConstructor
+@Table(name = "ledger_entries")
 @Getter
 @Setter
-@Table(name = "ledger_entries")
-public class LedgerEntry {
+@NoArgsConstructor
+public class LedgerEntry extends BaseEntity {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "transaction_id", nullable = false)
-	private Transaction transaction;
-	
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "wallet_id", nullable = false)
-	private Wallet wallet;
-	
-	@Enumerated(EnumType.STRING)
-	private LedgerEntryType entryType;
-	
-	@Column(nullable = false, precision = 19, scale = 4, updatable = false)
-	private BigDecimal amount;
-	
-	@Column(nullable = false, precision = 19, scale = 4, updatable = false)
-	private BigDecimal balanceAfter;
-	
-	
-	
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "transaction_id", nullable = false)
+    private Transaction transaction;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "wallet_id", nullable = false)
+    private Wallet wallet;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private LedgerEntryType entryType;
+
+    @Column(nullable = false, precision = 19, scale = 4,
+            updatable = false)
+    private BigDecimal amount;
+
+    @Column(nullable = false, precision = 19, scale = 4,
+            updatable = false)
+    private BigDecimal balanceAfter;
 }

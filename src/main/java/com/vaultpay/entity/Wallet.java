@@ -15,7 +15,7 @@ import lombok.Setter;
 @Table(name = "wallets")
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor  // generates a default no-argument constructor.
 public class Wallet extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
