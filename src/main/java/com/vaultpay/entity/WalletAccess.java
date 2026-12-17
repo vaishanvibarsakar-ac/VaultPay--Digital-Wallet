@@ -16,6 +16,11 @@ import lombok.Setter;
         )
     }
 )
+@AttributeOverride(
+    name = "id",
+    column = @Column(name = "access_id")
+)
+
 @Getter
 @Setter
 @NoArgsConstructor
