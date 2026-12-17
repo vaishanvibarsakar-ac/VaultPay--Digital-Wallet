@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.vaultpay.entity.Beneficiary;
+import com.vaultpay.dto.BeneficiaryResponseDTO;
 import com.vaultpay.service.BeneficiaryService;
 
 import lombok.RequiredArgsConstructor;
@@ -21,28 +21,29 @@ public class BeneficiaryController {
 
     // Add Beneficiary
     @PostMapping
-    public ResponseEntity<Beneficiary> addBeneficiary(
+    public ResponseEntity<BeneficiaryResponseDTO> addBeneficiary(
             @RequestParam Long userId,
             @RequestParam Long recipientUserId,
             @RequestParam String beneficiaryName,
-            @RequestParam String accountReference) {
+            @RequestParam(required = false) String accountReference) {
 
-        Beneficiary beneficiary = beneficiaryService.addBeneficiary(
-                userId,
-                recipientUserId,
-                beneficiaryName,
-                accountReference
-        );
+        BeneficiaryResponseDTO response =
+                beneficiaryService.addBeneficiary(
+                        userId,
+                        recipientUserId,
+                        beneficiaryName,
+                        accountReference
+                );
 
-        return new ResponseEntity<>(beneficiary, HttpStatus.CREATED);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     // Get Beneficiary List
     @GetMapping("/{userId}")
-    public ResponseEntity<List<Beneficiary>> getMyBeneficiaries(
+    public ResponseEntity<List<BeneficiaryResponseDTO>> getMyBeneficiaries(
             @PathVariable Long userId) {
 
-        List<Beneficiary> beneficiaries =
+        List<BeneficiaryResponseDTO> beneficiaries =
                 beneficiaryService.getMyBeneficiaries(userId);
 
         return ResponseEntity.ok(beneficiaries);

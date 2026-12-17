@@ -14,13 +14,13 @@ public interface BeneficiaryRepository
         extends JpaRepository<Beneficiary, Long> {
 
     // Find all beneficiaries added by a particular user
-    List<Beneficiary> findByUser_UserId(Long userId);
+    List<Beneficiary> findByUser_Id(Long userId);
 
     // Check whether beneficiary already exists
-    boolean existsByUser_UserIdAndRecipientUser_UserId(
+    boolean existsByUser_IdAndRecipientUser_Id(
             Long userId, Long recipientUserId);
 
     // Find a beneficiary belonging to a particular user
-    Optional<Beneficiary> findByBeneficiaryIdAndUser_UserId(
+    Optional<Beneficiary> findByIdAndUser_Id(
             Long beneficiaryId, Long userId);
 }

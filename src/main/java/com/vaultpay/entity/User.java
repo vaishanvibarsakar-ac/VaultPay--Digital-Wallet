@@ -1,34 +1,24 @@
 
 package com.vaultpay.entity;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
 
 @Entity
 @Table(name = "users")
 @AttributeOverride(
-    name = "id",
-    column = @Column(name = "user_id")
-)
+	    name = "id",
+	    column = @Column(name = "user_id")
+	)
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
 public class User extends BaseEntity {
 
     @Column(nullable = false, length = 100)
@@ -37,46 +27,33 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @JsonIgnore
     @Column(nullable = false, length = 255)
     private String password;
 
-    @Column(unique = true, length = 15)
+    @Column(unique = true, length = 15,nullable=false)
     private String phone;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Role role;
+    private Role role = Role.CUSTOMER;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private UserStatus status;
+    private UserStatus status = UserStatus.ACTIVE;
 
-    private LocalDateTime updatedAt;
+    @OneToMany(mappedBy = "owner")
+    private List<Wallet> wallets = new ArrayList<>();
 
-    public enum Role {
-        CUSTOMER, ADMIN
-    }
+    @OneToMany(mappedBy = "user")
+    private List<Beneficiary> beneficiaries = new ArrayList<>();
 
-    public enum UserStatus {
-        ACTIVE, BLOCKED, INACTIVE
-    }
+    @OneToMany(mappedBy = "user")
+    private List<WalletAccess> walletAccesses = new ArrayList<>();
 
-    @PrePersist
-    public void onCreate() {
-        if (role == null) {
-            role = Role.CUSTOMER;
-        }
+    @OneToMany(mappedBy = "user")
+    private List<Transaction> transactions = new ArrayList<>();
 
-        if (status == null) {
-            status = UserStatus.ACTIVE;
-        }
-
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
+    @OneToMany(mappedBy = "user")
+    private List<IdempotencyRecord> idempotencyRecords =
+            new ArrayList<>();
 }

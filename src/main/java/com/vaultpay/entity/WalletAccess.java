@@ -8,6 +8,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,6 +37,7 @@ public class WalletAccess extends BaseEntity {
     @Column(nullable = false, length = 30)
     private String permission;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "access_status", nullable = false, length = 20)
-    private String accessStatus;
+    private AccessStatus accessStatus;
 }

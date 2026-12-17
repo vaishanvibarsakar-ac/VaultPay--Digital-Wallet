@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -14,6 +16,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "ledger_entries")
@@ -24,20 +27,20 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class LedgerEntry extends BaseEntity {
 
-    // Transaction associated with this ledger entry
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "transaction_id", nullable = false)
     private Transaction transaction;
 
-    // Wallet associated with this ledger entry
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "wallet_id", nullable = false)
     private Wallet wallet;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "entry_type", nullable = false, length = 20)
-    private String entryType;
+    private LedgerEntryType entryType;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
@@ -45,5 +48,4 @@ public class LedgerEntry extends BaseEntity {
     @Column(name = "balance_after", nullable = false,
             precision = 19, scale = 2)
     private BigDecimal balanceAfter;
-
 }
