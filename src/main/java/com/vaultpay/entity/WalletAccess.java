@@ -20,7 +20,7 @@ import lombok.Setter;
     name = "id",
     column = @Column(name = "access_id")
 )
-)
+
 @Getter
 @Setter
 @NoArgsConstructor
