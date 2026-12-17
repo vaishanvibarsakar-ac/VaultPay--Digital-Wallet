@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -42,9 +41,13 @@ public class Wallet extends BaseEntity {
     @OneToMany(mappedBy = "wallet")
     private List<WalletAccess> walletAccesses = new ArrayList<>();
 
-    @OneToMany(mappedBy = "wallet")
-    private List<Transaction> transactions =
-            new ArrayList<>();
+    @OneToMany(mappedBy = "sourceWallet")
+    private List<Transaction> outgoingTransactions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "destinationWallet")
+    private List<Transaction> incomingTransactions = new ArrayList<>();
+
     @OneToMany(mappedBy = "wallet")
     private List<LedgerEntry> ledgerEntries = new ArrayList<>();
+
 }

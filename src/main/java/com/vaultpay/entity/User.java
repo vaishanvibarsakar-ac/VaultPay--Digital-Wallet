@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,9 +12,9 @@ import lombok.Setter;
 @Entity
 @Table(name = "users")
 @AttributeOverride(
-	    name = "id",
-	    column = @Column(name = "user_id")
-	)
+    name = "id",
+    column = @Column(name = "user_id")
+)
 @Getter
 @Setter
 @NoArgsConstructor
