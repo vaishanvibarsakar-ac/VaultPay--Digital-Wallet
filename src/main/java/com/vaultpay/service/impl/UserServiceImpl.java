@@ -5,24 +5,34 @@ import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.vaultpay.entity.Role;
 import com.vaultpay.entity.User;
 import com.vaultpay.repository.UserRepository;
 import com.vaultpay.service.UserService;
+import com.vaultpay.service.WalletService;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final WalletService walletService;
 
-    public UserServiceImpl(UserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            WalletService walletService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.walletService = walletService;
     }
 
+    // Register user and automatically create wallet
     @Override
+    @Transactional
     public User registerUser(User user) {
 
         if (userRepository.existsByEmail(user.getEmail())) {
@@ -30,25 +40,35 @@ public class UserServiceImpl implements UserService {
         }
 
         if (user.getPhone() != null &&
-            userRepository.existsByPhone(user.getPhone())) {
+                userRepository.existsByPhone(user.getPhone())) {
             throw new RuntimeException("Phone number already registered");
         }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setPassword(
+                passwordEncoder.encode(user.getPassword()));
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        // Automatically create wallet for customers
+        if (savedUser.getRole() == Role.CUSTOMER) {
+            walletService.createWallet(savedUser.getId());
+        }
+
+        return savedUser;
     }
 
     @Override
     public User getUserById(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
     }
 
     @Override
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
     }
 
     @Override

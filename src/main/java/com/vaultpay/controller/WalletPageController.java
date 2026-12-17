@@ -110,6 +110,7 @@ public class WalletPageController {
 
             model.addAttribute("userId", userId);
             model.addAttribute("wallet", wallet);
+            model.addAttribute("topUpRequest", request);
 
             return "add-money";
         }

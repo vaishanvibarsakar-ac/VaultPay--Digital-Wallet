@@ -2,7 +2,6 @@
 package com.vaultpay.entity;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -37,4 +36,11 @@ public class WalletAccess extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private AccessStatus accessStatus = AccessStatus.PENDING;
+
+    public WalletAccess(User user, Wallet wallet, Permission permission) {
+        this.user = user;
+        this.wallet = wallet;
+        this.permission = permission;
+        this.accessStatus = AccessStatus.PENDING;
+    }
 }

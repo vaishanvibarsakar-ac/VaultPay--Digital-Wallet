@@ -6,16 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "wallets")
+@AttributeOverride(
+    name = "id",
+    column = @Column(name = "wallet_id")
+)
 @Getter
 @Setter
-@NoArgsConstructor  // generates a default no-argument constructor.
+@NoArgsConstructor
 public class Wallet extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -39,13 +42,12 @@ public class Wallet extends BaseEntity {
     private List<WalletAccess> walletAccesses = new ArrayList<>();
 
     @OneToMany(mappedBy = "sourceWallet")
-    private List<Transaction> outgoingTransactions =
-            new ArrayList<>();
+    private List<Transaction> outgoingTransactions = new ArrayList<>();
 
     @OneToMany(mappedBy = "destinationWallet")
-    private List<Transaction> incomingTransactions =
-            new ArrayList<>();
+    private List<Transaction> incomingTransactions = new ArrayList<>();
 
     @OneToMany(mappedBy = "wallet")
     private List<LedgerEntry> ledgerEntries = new ArrayList<>();
+
 }

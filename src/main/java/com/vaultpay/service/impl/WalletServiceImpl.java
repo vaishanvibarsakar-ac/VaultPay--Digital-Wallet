@@ -2,18 +2,27 @@
 package com.vaultpay.service.impl;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vaultpay.dto.ShareWalletRequest;
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
+
+import com.vaultpay.entity.AccessStatus;
+import com.vaultpay.entity.Permission;
 import com.vaultpay.entity.Role;
 import com.vaultpay.entity.User;
 import com.vaultpay.entity.Wallet;
+import com.vaultpay.entity.WalletAccess;
 import com.vaultpay.entity.WalletStatus;
+
 import com.vaultpay.repository.UserRepository;
+import com.vaultpay.repository.WalletAccessRepository;
 import com.vaultpay.repository.WalletRepository;
+
 import com.vaultpay.service.WalletService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,9 +33,10 @@ import lombok.RequiredArgsConstructor;
 public class WalletServiceImpl implements WalletService {
 
     private final WalletRepository walletRepository;
+    private final WalletAccessRepository walletAccessRepository;
     private final UserRepository userRepository;
 
-    // Create wallet for customer
+    // Create wallet for primary owner
     @Override
     public WalletResponse createWallet(Long userId) {
 
@@ -39,15 +49,12 @@ public class WalletServiceImpl implements WalletService {
                     "Only customers can create wallets");
         }
 
-        // Prevent duplicate personal wallets.
-        // Remove this check if you allow multiple personal wallets.
         if (walletRepository.existsByOwner_Id(userId)) {
             throw new RuntimeException(
                     "Wallet already exists");
         }
 
         Wallet wallet = new Wallet();
-
         wallet.setOwner(user);
         wallet.setBalance(BigDecimal.ZERO);
         wallet.setCurrency("INR");
@@ -58,53 +65,60 @@ public class WalletServiceImpl implements WalletService {
         return convertToResponse(savedWallet);
     }
 
-    // Check wallet balance
+    // Get first accessible wallet balance
     @Override
     @Transactional(readOnly = true)
     public WalletResponse getWalletBalance(Long userId) {
 
-        Wallet wallet = walletRepository
-                .findFirstByOwner_Id(userId)
-                .orElseThrow(() ->
-                        new RuntimeException("Wallet not found"));
+        Wallet wallet = getFirstAccessibleWallet(userId);
 
         return convertToResponse(wallet);
     }
 
-    // Get complete wallet details
+    // Get first accessible wallet details
     @Override
     @Transactional(readOnly = true)
     public WalletResponse getWalletDetails(Long userId) {
 
-        Wallet wallet = walletRepository
-                .findFirstByOwner_Id(userId)
-                .orElseThrow(() ->
-                        new RuntimeException("Wallet not found"));
+        Wallet wallet = getFirstAccessibleWallet(userId);
 
         return convertToResponse(wallet);
     }
 
-    // Get specific wallet using wallet ID
+    // Get all wallets owned by or shared with the user
+    @Override
+    @Transactional(readOnly = true)
+    public List<WalletResponse> getAccessibleWallets(Long userId) {
+
+        List<Wallet> wallets =
+                walletRepository.findAccessibleWallets(
+                        userId, AccessStatus.ACTIVE);
+
+        return wallets.stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
+
+    // Get a particular accessible wallet
     @Override
     @Transactional(readOnly = true)
     public WalletResponse getWalletById(
-            Long userId,
-            Long walletId) {
+            Long userId, Long walletId) {
 
-        Wallet wallet = walletRepository
-                .findByIdAndOwner_Id(walletId, userId)
+        Wallet wallet =
+                walletRepository.findAccessibleWalletById(
+                        walletId, userId, AccessStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new RuntimeException("Wallet not found"));
+                        new RuntimeException(
+                                "Wallet not found or access denied"));
 
         return convertToResponse(wallet);
     }
 
-    // Add money to wallet
+    // Add money to an accessible wallet
     @Override
     public WalletResponse topUpWallet(
-            Long userId,
-            Long walletId,
-            TopUpRequest request) {
+            Long userId, Long walletId, TopUpRequest request) {
 
         if (request == null || request.getAmount() == null) {
             throw new RuntimeException(
@@ -115,29 +129,216 @@ public class WalletServiceImpl implements WalletService {
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException(
-                    "Invalid top-up amount");
+                    "Top-up amount must be greater than zero");
         }
 
-        // Fetch wallet with pessimistic write lock
-        Wallet wallet = walletRepository
-                .findByIdAndOwner_IdForUpdate(walletId, userId)
+        Wallet wallet =
+                walletRepository.findAccessibleWalletByIdForUpdate(
+                        walletId, userId, AccessStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new RuntimeException("Wallet not found"));
+                        new RuntimeException(
+                                "Wallet not found or access denied"));
 
         if (wallet.getStatus() != WalletStatus.ACTIVE) {
-            throw new RuntimeException(
-                    "Wallet is not active");
+            throw new RuntimeException("Wallet is not active");
         }
 
-        wallet.setBalance(
-                wallet.getBalance().add(amount));
+        if (!hasTopUpPermission(userId, wallet)) {
+            throw new RuntimeException(
+                    "You do not have permission to add money to this wallet");
+        }
+
+        wallet.setBalance(wallet.getBalance().add(amount));
 
         Wallet updatedWallet = walletRepository.save(wallet);
 
         return convertToResponse(updatedWallet);
     }
 
-    // Convert Entity to DTO
+    // Check owner or active shared-user permission
+    private boolean hasTopUpPermission(
+            Long userId, Wallet wallet) {
+
+        if (wallet.getOwner().getId().equals(userId)) {
+            return true;
+        }
+
+        WalletAccess access =
+                walletAccessRepository
+                        .findByWallet_IdAndUser_IdAndAccessStatus(
+                                wallet.getId(),
+                                userId,
+                                AccessStatus.ACTIVE)
+                        .orElse(null);
+
+        if (access == null) {
+            return false;
+        }
+
+        Permission permission = access.getPermission();
+
+        return permission == Permission.TOP_UP;
+    }
+
+    // Share wallet with another customer
+    @Override
+    public void shareWallet(
+            Long ownerId,
+            Long walletId,
+            ShareWalletRequest request) {
+
+        if (request == null
+                || request.getUserId() == null
+                || request.getPermission() == null) {
+
+            throw new RuntimeException(
+                    "User ID and permission are required");
+        }
+
+        Wallet wallet = walletRepository
+                .findByIdAndOwner_Id(walletId, ownerId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Only the primary owner can share this wallet"));
+
+        if (wallet.getStatus() != WalletStatus.ACTIVE) {
+            throw new RuntimeException("Wallet is not active");
+        }
+
+        Long targetUserId = request.getUserId();
+
+        if (ownerId.equals(targetUserId)) {
+            throw new RuntimeException(
+                    "You cannot share your wallet with yourself");
+        }
+
+        if (request.getPermission() == Permission.OWNER) {
+            throw new RuntimeException(
+                    "OWNER permission cannot be assigned to a shared user");
+        }
+
+        User targetUser = userRepository.findById(targetUserId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "User to share with was not found"));
+
+        if (targetUser.getRole() != Role.CUSTOMER) {
+            throw new RuntimeException(
+                    "Wallet can only be shared with customers");
+        }
+
+        WalletAccess existingAccess =
+                walletAccessRepository
+                        .findByWallet_IdAndUser_Id(
+                                walletId, targetUserId)
+                        .orElse(null);
+
+        if (existingAccess != null) {
+
+            if (existingAccess.getAccessStatus()
+                    == AccessStatus.ACTIVE) {
+
+                throw new RuntimeException(
+                        "This user already has active wallet access");
+            }
+
+            existingAccess.setPermission(
+                    request.getPermission());
+
+            existingAccess.setAccessStatus(
+                    AccessStatus.PENDING);
+
+            walletAccessRepository.save(existingAccess);
+
+        } else {
+
+            WalletAccess access = new WalletAccess();
+
+            access.setWallet(wallet);
+            access.setUser(targetUser);
+            access.setPermission(request.getPermission());
+            access.setAccessStatus(AccessStatus.PENDING);
+
+            walletAccessRepository.save(access);
+        }
+    }
+
+    // Accept a wallet-sharing invitation
+    @Override
+    public void acceptWalletInvitation(
+            Long userId, Long walletId) {
+
+        WalletAccess access =
+                walletAccessRepository
+                        .findByWallet_IdAndUser_Id(
+                                walletId, userId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Wallet invitation not found"));
+
+        if (access.getAccessStatus() != AccessStatus.PENDING) {
+            throw new RuntimeException(
+                    "No pending invitation found for this wallet");
+        }
+
+        if (access.getWallet().getStatus()
+                != WalletStatus.ACTIVE) {
+
+            throw new RuntimeException(
+                    "Wallet is not active");
+        }
+
+        access.setAccessStatus(AccessStatus.ACTIVE);
+
+        walletAccessRepository.save(access);
+    }
+
+    // Revoke shared user's access
+    @Override
+    public void revokeWalletAccess(
+            Long ownerId,
+            Long walletId,
+            Long targetUserId) {
+
+        walletRepository.findByIdAndOwner_Id(walletId, ownerId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Only the primary owner can revoke access"));
+
+        WalletAccess access =
+                walletAccessRepository
+                        .findByWallet_IdAndUser_Id(
+                                walletId, targetUserId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Wallet access record not found"));
+
+        if (access.getAccessStatus() == AccessStatus.REVOKED) {
+            throw new RuntimeException(
+                    "Wallet access is already revoked");
+        }
+
+        access.setAccessStatus(AccessStatus.REVOKED);
+
+        walletAccessRepository.save(access);
+    }
+
+    // Find first accessible wallet
+    private Wallet getFirstAccessibleWallet(Long userId) {
+
+        List<Wallet> wallets =
+                walletRepository.findAccessibleWallets(
+                        userId, AccessStatus.ACTIVE);
+
+        if (wallets.isEmpty()) {
+            throw new RuntimeException(
+                    "No accessible wallet found");
+        }
+
+        return wallets.get(0);
+    }
+
+    // Convert Wallet entity to WalletResponse DTO
     private WalletResponse convertToResponse(Wallet wallet) {
 
         return new WalletResponse(

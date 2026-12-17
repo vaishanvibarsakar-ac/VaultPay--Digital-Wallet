@@ -6,18 +6,23 @@ import java.math.BigDecimal;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class TopUpRequest {
 
     @NotNull(message = "Amount is required")
-    @Positive(message = "Amount must be positive")
-    @DecimalMin(value = "1.00",
-            message = "Minimum top-up amount is Rs. 1")
-    @Digits(integer = 17, fraction = 2,
-            message = "Only two decimal places are allowed")
+    @DecimalMin(
+        value = "1.00",
+        message = "Minimum top-up amount is Rs. 1"
+    )
+    @Digits(
+        integer = 17,
+        fraction = 2,
+        message = "Only two decimal places are allowed"
+    )
     private BigDecimal amount;
 
+    @Size(max = 255, message = "Description cannot exceed 255 characters")
     private String description;
 
     public BigDecimal getAmount() {
