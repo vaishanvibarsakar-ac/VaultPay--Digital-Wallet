@@ -29,7 +29,7 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 255)
     private String password;
 
-    @Column(unique = true, length = 15)
+    @Column(unique = true, length = 15,nullable=false)
     private String phone;
 
     @Enumerated(EnumType.STRING)
@@ -53,6 +53,6 @@ public class User extends BaseEntity {
     private List<Transaction> transactions = new ArrayList<>();
 
     @OneToMany(mappedBy = "user")
-    private List<IdempotencyRecord> idempotencyRecords = new ArrayList<>();
-
+    private List<IdempotencyRecord> idempotencyRecords =
+            new ArrayList<>();
 }
