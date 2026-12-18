@@ -71,4 +71,15 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
             @Param("walletId") Long walletId,
             @Param("userId") Long userId,
             @Param("status") AccessStatus status);
+    @Query("""
+    	    SELECT CASE WHEN COUNT(wa) > 0 THEN true ELSE false END
+    	    FROM WalletAccess wa
+    	    WHERE wa.wallet.id = :walletId
+    	    AND wa.user.email = :email
+    	    AND wa.accessStatus = :status
+    	    """)
+    	boolean hasActiveSharedAccess(
+    	        @Param("walletId") Long walletId,
+    	        @Param("email") String email,
+    	        @Param("status") AccessStatus status);
 }
