@@ -1,11 +1,9 @@
-
+```html
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
@@ -18,15 +16,12 @@
     <!-- Custom CSS -->
     <link rel="stylesheet"
           th:href="@{/css/wallet.css}">
-
 </head>
 
 <body>
 
     <!-- Navigation Bar -->
-    <div th:replace="~{fragments/navbar :: navbar}">
-    </div>
-
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
 
     <div class="container mt-5">
 
@@ -40,20 +35,17 @@
             Manage your funds easily.
         </p>
 
-
         <!-- Success Message -->
         <div class="alert alert-success"
              th:if="${successMessage}"
              th:text="${successMessage}">
         </div>
 
-
         <!-- Error Message -->
         <div class="alert alert-danger"
              th:if="${errorMessage}"
              th:text="${errorMessage}">
         </div>
-
 
         <div class="row">
 
@@ -65,33 +57,26 @@
                     <h5>Available Balance</h5>
 
                     <h1 class="wallet-balance"
-                        th:text="${wallet.currency + ' ' +
-                        #numbers.formatDecimal(wallet.balance, 1, 2)}">
+                        th:text="${wallet.currency + ' ' + #numbers.formatDecimal(wallet.balance, 1, 2)}">
                         INR 0.00
                     </h1>
 
                     <p>
                         Wallet Status:
-
                         <strong th:text="${wallet.status}">
                             ACTIVE
                         </strong>
-
                     </p>
 
-
                     <!-- Add Money Button -->
-                    <a th:href="@{/wallet/add-money}"
+                    <a th:href="@{/wallet/add-money/{userId}/{walletId}(userId=${userId}, walletId=${wallet.walletId})}"
                        class="btn btn-light mt-3">
-
                         + Add Money
-
                     </a>
 
                 </div>
 
             </div>
-
 
             <!-- Wallet Information -->
             <div class="col-md-5">
@@ -104,41 +89,28 @@
 
                     <p>
                         Wallet ID:
-
-                        <strong th:text="${wallet.walletId}">
-                        </strong>
+                        <strong th:text="${wallet.walletId}"></strong>
                     </p>
-
 
                     <p>
                         Owner ID:
-
-                        <strong th:text="${wallet.ownerId}">
-                        </strong>
+                        <strong th:text="${wallet.userId}"></strong>
                     </p>
-
 
                     <p>
                         Currency:
-
-                        <strong th:text="${wallet.currency}">
-                        </strong>
+                        <strong th:text="${wallet.currency}"></strong>
                     </p>
-
 
                     <p>
                         Status:
-
-                        <strong th:text="${wallet.status}">
-                        </strong>
+                        <strong th:text="${wallet.status}"></strong>
                     </p>
 
-
-                    <a th:href="@{/wallet/details}"
+                    <!-- View Details Button -->
+                    <a th:href="@{/wallet/details/{userId}/{walletId}(userId=${userId}, walletId=${wallet.walletId})}"
                        class="btn btn-primary">
-
                         View Details
-
                     </a>
 
                 </div>
@@ -146,7 +118,6 @@
             </div>
 
         </div>
-
 
         <!-- Recent Transactions -->
         <div class="custom-card mt-4">
@@ -162,37 +133,26 @@
                     <thead class="table-dark">
 
                         <tr>
-
                             <th>Reference Number</th>
-
                             <th>Transaction Type</th>
-
                             <th>Amount</th>
-
                             <th>Status</th>
-
                             <th>Date</th>
-
                         </tr>
 
                     </thead>
 
-
                     <tbody>
 
                         <!-- Empty Transaction Message -->
-                        <tr th:if="${transactions == null
-                                    or #lists.isEmpty(transactions)}">
+                        <tr th:if="${transactions == null or #lists.isEmpty(transactions)}">
 
                             <td colspan="5"
                                 class="text-center">
-
                                 No transactions available.
-
                             </td>
 
                         </tr>
-
 
                         <!-- Transaction Records -->
                         <tr th:each="tx : ${transactions}">
@@ -203,8 +163,7 @@
                             <td th:text="${tx.transactionType}">
                             </td>
 
-                            <td th:text="${wallet.currency + ' ' +
-                                #numbers.formatDecimal(tx.amount, 1, 2)}">
+                            <td th:text="${wallet.currency + ' ' + #numbers.formatDecimal(tx.amount, 1, 2)}">
                             </td>
 
                             <td th:text="${tx.status}">
@@ -225,11 +184,9 @@
 
     </div>
 
-
     <!-- Bootstrap JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
-
 </html>
+```
