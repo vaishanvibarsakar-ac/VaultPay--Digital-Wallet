@@ -18,7 +18,7 @@ import lombok.Setter;
 )
 @AttributeOverride(
     name = "id",
-    column = @Column(name = "access_id")
+    column = @Column(name = "id")
 )
 
 @Getter

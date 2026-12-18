@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wallet Details | VaultPay</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/wallet.css}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container mt-5">
+
+        <h2 class="page-title mb-4">Wallet Details</h2>
+
+        <div class="card custom-card shadow-sm">
+            <div class="card-body">
+
+                <!-- Wallet Heading -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h4>Wallet Information</h4>
+
+                    <span class="badge bg-success"
+                          th:text="${wallet.status}">
+                        ACTIVE
+                    </span>
+
+                </div>
+
+                <!-- Wallet ID and Owner ID -->
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+                        <strong>Wallet ID</strong>
+                        <p th:text="${wallet.walletId}">1</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Owner ID</strong>
+                        <p th:text="${wallet.userId}">2</p>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- Balance and Currency -->
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+                        <strong>Current Balance</strong>
+
+                        <p class="wallet-balance">
+                            <span th:text="${wallet.currency}">INR</span>
+                            <span th:text="${wallet.balance}">0.00</span>
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Currency</strong>
+                        <p th:text="${wallet.currency}">INR</p>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- Wallet Status and Creation Date -->
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <strong>Wallet Status</strong>
+                        <p th:text="${wallet.status}">ACTIVE</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Created At</strong>
+                        <p th:text="${wallet.createdAt}">2026-12-18</p>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="mt-4">
+
+                    <a th:href="@{/wallet/dashboard/{userId}(userId=${userId})}"
+                       class="btn btn-secondary">
+                        Back to Dashboard
+                    </a>
+
+                    <a th:href="@{/wallet/add-money/{userId}/{walletId}(userId=${userId}, walletId=${wallet.walletId})}"
+                       class="btn btn-primary">
+                        Add Money
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
