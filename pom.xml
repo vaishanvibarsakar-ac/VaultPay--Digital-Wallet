@@ -58,10 +58,7 @@
 </dependency>
 
 
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-thymeleaf</artifactId>
-</dependency>
+
 
 
 		<dependency>
@@ -135,11 +132,6 @@
     <groupId>jakarta.servlet</groupId>
     <artifactId>jakarta.servlet-api</artifactId>
     <scope>provided</scope>
-</dependency>
-<dependency>
-    <groupId>org.springdoc</groupId>
-    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-    <version>3.2.1</version>
 </dependency>
 	</dependencies>
 

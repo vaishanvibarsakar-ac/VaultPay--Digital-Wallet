@@ -89,6 +89,13 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .deleteCookies(JwtAuthenticationFilter.TOKEN_COOKIE_NAME)
+                .logoutSuccessUrl("/login?logout")
+                .permitAll()
+            )
+
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class

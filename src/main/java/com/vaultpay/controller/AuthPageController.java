@@ -9,7 +9,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -111,12 +110,6 @@ public class AuthPageController {
             model.addAttribute("errorMessage", ex.getMessage());
             return "auth/register";
         }
-    }
-
-    @RequestMapping("/logout")
-    public String logout(HttpServletResponse response) {
-        addTokenCookie(response, "", 0);
-        return "redirect:/login?logout";
     }
 
     private void addTokenCookie(HttpServletResponse response, String token, long maxAgeSeconds) {

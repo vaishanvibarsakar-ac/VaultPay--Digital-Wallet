@@ -10,15 +10,13 @@ import com.vaultpay.entity.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    // Find user by email
     Optional<User> findByEmail(String email);
 
-    // Check whether email already exists
-    boolean existsByEmail(String email);
-
-    // Find user by phone number
     Optional<User> findByPhone(String phone);
 
-    // Check whether phone number already exists
+    boolean existsByEmail(String email);
+
     boolean existsByPhone(String phone);
+
+    boolean existsByPhoneAndIdNot(String phone, Long id);
 }
