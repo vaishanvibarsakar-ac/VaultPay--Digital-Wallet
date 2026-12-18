@@ -23,7 +23,7 @@ import lombok.Setter;
 @Table(name = "transactions")
 @AttributeOverride(
     name = "id",
-    column = @Column(name = "id")
+    column = @Column(name = "transaction_id")
 )
 @Getter
 @Setter
