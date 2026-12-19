@@ -101,6 +101,4 @@ public class LedgerEntry extends BaseEntity {
         this.balanceAfter = balanceAfter;
     }
 
-	
-	}
 }
