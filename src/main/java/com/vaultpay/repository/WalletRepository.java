@@ -100,5 +100,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
             @Param("status") AccessStatus status);
 
 	long countByStatus(WalletStatus status);
+	
+	List<Wallet> findByOwner_IdOrderByCreatedAtDesc(Long userId);
 
 }
