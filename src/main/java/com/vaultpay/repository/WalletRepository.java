@@ -88,6 +88,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
             @Param("userId") Long userId,
             @Param("status") AccessStatus status);
 
+
     // Check whether a user has active shared access using their email
     @Query("""
         SELECT COUNT(wa) > 0
@@ -100,4 +101,5 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
             @Param("walletId") Long walletId,
             @Param("email") String email,
             @Param("status") AccessStatus status);
+
 }
