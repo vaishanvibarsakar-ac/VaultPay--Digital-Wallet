@@ -5,12 +5,14 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.vaultpay.dto.BeneficiaryResponseDTO;
+import com.vaultpay.security.CustomUserDetails;
 import com.vaultpay.service.BeneficiaryService;
 
 import lombok.RequiredArgsConstructor;
@@ -27,11 +29,11 @@ public class BeneficiaryController {
     @ResponseBody
     @PostMapping("/api/beneficiaries")
     public ResponseEntity<BeneficiaryResponseDTO> addBeneficiary(
-            @RequestParam Long userId,
+    		 @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam Long recipientUserId,
             @RequestParam String beneficiaryName,
             @RequestParam(required = false) String accountReference) {
-
+    	Long userId = userDetails.getUserId();
         BeneficiaryResponseDTO response =
                 beneficiaryService.addBeneficiary(
                         userId,
@@ -45,10 +47,10 @@ public class BeneficiaryController {
 
     // Get Beneficiary List
     @ResponseBody
-    @GetMapping("/api/beneficiaries/{userId}")
+    @GetMapping("/api/beneficiaries/")
     public ResponseEntity<List<BeneficiaryResponseDTO>> getMyBeneficiaries(
-            @PathVariable Long userId) {
-
+    		 @AuthenticationPrincipal CustomUserDetails userDetails) {
+    	 Long userId = userDetails.getUserId();
         List<BeneficiaryResponseDTO> beneficiaries =
                 beneficiaryService.getMyBeneficiaries(userId);
 
@@ -60,8 +62,8 @@ public class BeneficiaryController {
     @DeleteMapping("/api/beneficiaries/{beneficiaryId}")
     public ResponseEntity<String> deleteBeneficiary(
             @PathVariable Long beneficiaryId,
-            @RequestParam Long userId) {
-
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+    	Long userId = userDetails.getUserId();
         beneficiaryService.deleteBeneficiary(beneficiaryId, userId);
 
         return ResponseEntity.ok("Beneficiary deleted successfully");
@@ -76,12 +78,12 @@ public class BeneficiaryController {
     // Add Beneficiary using Thymeleaf
     @PostMapping("/beneficiaries/add")
     public String addBeneficiaryFromPage(
-            @RequestParam Long userId,
+    		 @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam Long recipientUserId,
             @RequestParam String beneficiaryName,
             @RequestParam(required = false) String accountReference,
             RedirectAttributes redirectAttributes) {
-
+    	 Long userId = userDetails.getUserId();
         try {
             beneficiaryService.addBeneficiary(
                     userId,
@@ -106,11 +108,11 @@ public class BeneficiaryController {
         return "redirect:/beneficiaries/add";
     }
     // Show Beneficiary List Page
-    @GetMapping("/beneficiaries/list/{userId}")
+    @GetMapping("/beneficiaries/list")
     public String showBeneficiaryList(
-            @PathVariable Long userId,
+    		@AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
-
+    	Long userId = userDetails.getUserId();
         List<BeneficiaryResponseDTO> beneficiaries =
                 beneficiaryService.getMyBeneficiaries(userId);
 
@@ -124,8 +126,9 @@ public class BeneficiaryController {
     @PostMapping("/beneficiaries/delete/{beneficiaryId}")
     public String deleteBeneficiaryFromPage(
             @PathVariable Long beneficiaryId,
-            @RequestParam Long userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             RedirectAttributes redirectAttributes) {
+    	 Long userId = userDetails.getUserId();
 
         try {
 
@@ -144,7 +147,7 @@ public class BeneficiaryController {
             );
         }
 
-        return "redirect:/beneficiaries/list/" + userId;
+        return "redirect:/beneficiaries/list";
     }
     
     

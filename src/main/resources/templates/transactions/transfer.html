@@ -38,8 +38,7 @@
 
 				<form th:action="@{/transactions/transfer}" method="post">
 
-					<!-- User ID -->
-					<input type="hidden" name="userId" th:value="${userId}">
+					
 
 					<!-- Idempotency Key -->
 					<input type="hidden" name="idempotencyKey"
@@ -79,7 +78,7 @@
 
 				</form>
 
-				<a th:href="@{/beneficiaries/list/{id}(id=${userId})}"
+				<a th:href="@{/beneficiaries/list}"
 					class="btn btn-outline-secondary w-100 mt-3"> Back to
 					Beneficiary List </a>
 
