@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Wallet Currency</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+        }
+        .container {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        h2 { color: #263b60; }
+        label { display: block; margin-top: 20px; }
+        select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        select { border: 1px solid #ccc; }
+        button {
+            background: #263b60;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .message { margin-top: 15px; color: #b42318; }
+        .info { color: #555; }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Manage Wallet Currency</h2>
+
+    <p class="info">
+        Wallet ID: <span th:text="${wallet.walletId}"></span>
+    </p>
+
+    <p class="info">
+        Current Currency: <strong th:text="${wallet.currency}"></strong>
+    </p>
+
+    <p class="message" th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <form th:action="@{/wallet/currency/{userId}/{walletId}
+        (userId=${userId}, walletId=${wallet.walletId})}"
+          th:object="${currencyRequest}" method="post">
+
+        <label for="currency">Select New Currency</label>
+
+        <select id="currency" th:field="*{currency}" required>
+            <option value="">-- Select Currency --</option>
+            <option value="INR">INR - Indian Rupee</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+        </select>
+
+        <button type="submit">Update Currency</button>
+    </form>
+
+    <a th:href="@{/wallet/details/{userId}/{walletId}
+        (userId=${userId}, walletId=${wallet.walletId})}">
+        Back to Wallet Details
+    </a>
+
+</div>
+
+</body>
+</html>

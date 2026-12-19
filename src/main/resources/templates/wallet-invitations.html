@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Invitations - VaultPay</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        .invitation {
+            border: 1px solid #ddd;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .accept-btn {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
+            color: #243b55;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Pending Wallet Invitations</h2>
+
+    <div th:if="${#lists.isEmpty(invitations)}">
+        <p>You have no pending wallet invitations.</p>
+    </div>
+
+    <div th:each="invitation : ${invitations}" class="invitation">
+
+        <p>
+            <strong>Wallet ID:</strong>
+            <span th:text="${invitation.wallet.id}"></span>
+        </p>
+
+        <p>
+            <strong>Permission:</strong>
+            <span th:text="${invitation.permission}"></span>
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            <span th:text="${invitation.accessStatus}"></span>
+        </p>
+
+        <form th:action="@{/wallet/accept/{userId}/{walletId}
+                    (userId=${userId}, walletId=${invitation.wallet.id})}"
+              method="post">
+
+            <button type="submit" class="accept-btn">
+                Accept Invitation
+            </button>
+
+        </form>
+
+    </div>
+
+    <a th:href="@{/wallet/dashboard/{userId}(userId=${userId})}"
+       class="back-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Wallet Members</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 { color: #263b60; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #263b60;
+            color: white;
+        }
+
+        select, button {
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        button {
+            border: none;
+            color: white;
+            cursor: pointer;
+            background: #263b60;
+        }
+
+        .revoke { background: #c0392b; }
+
+        .success { color: green; }
+        .error { color: #b42318; }
+
+        .empty { padding: 20px; color: #666; }
+
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Shared Wallet Members</h2>
+
+    <p>
+        Wallet ID:
+        <strong th:text="${wallet.walletId}"></strong>
+    </p>
+
+    <p class="success"
+       th:if="${successMessage}"
+       th:text="${successMessage}"></p>
+
+    <p class="error"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <div th:if="${#lists.isEmpty(members)}" class="empty">
+        No active shared members found.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(members)}">
+
+        <thead>
+        <tr>
+            <th>User ID</th>
+            <th>Member Name</th>
+            <th>Email</th>
+            <th>Current Permission</th>
+            <th>Update Permission</th>
+            <th>Revoke Access</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="member : ${members}">
+
+            <td th:text="${member.user.id}"></td>
+
+<td th:text="${member.user.fullName}"></td>
+            <td th:text="${member.user.email}"></td>
+
+            <td th:text="${member.permission}"></td>
+
+            <td>
+                <form
+                    th:action="@{/wallet/permission/{userId}/{walletId}/{targetUserId}
+                    (userId=${userId}, walletId=${wallet.walletId},
+                    targetUserId=${member.user.id})}"
+                    method="post">
+
+                    <select name="permission" required>
+                        <option value="VIEWER"
+                            th:selected="${member.permission.name() == 'VIEWER'}">
+                            VIEWER
+                        </option>
+
+                        <option value="TOP_UP"
+                            th:selected="${member.permission.name() == 'TOP_UP'}">
+                            TOP_UP
+                        </option>
+
+                        <option value="TRANSFER"
+                            th:selected="${member.permission.name() == 'TRANSFER'}">
+                            TRANSFER
+                        </option>
+                    </select>
+
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+
+            <td>
+                <form
+                    th:action="@{/wallet/revoke/{userId}/{walletId}/{targetUserId}
+                    (userId=${userId}, walletId=${wallet.walletId},
+                    targetUserId=${member.user.id})}"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to revoke this member access?');">
+
+                    <button type="submit" class="revoke">
+                        Revoke
+                    </button>
+
+                </form>
+            </td>
+
+        </tr>
+
+        </tbody>
+    </table>
+
+    <a th:href="@{/wallet/details/{userId}/{walletId}
+        (userId=${userId}, walletId=${wallet.walletId})}">
+        Back to Wallet Details
+    </a>
+
+</div>
+
+</body>
+</html>
