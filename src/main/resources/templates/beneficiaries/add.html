@@ -41,7 +41,7 @@
                 </div>
 
                 <form th:action="@{/beneficiaries/add}" method="post">
-
+<!--  
                     <div class="mb-3">
                         <label class="form-label">Your User ID</label>
                         <input type="number"
@@ -50,7 +50,7 @@
                                placeholder="Enter your User ID"
                                required>
                     </div>
-
+-->
                     <div class="mb-3">
                         <label class="form-label">Recipient User ID</label>
                         <input type="number"
@@ -85,7 +85,7 @@
 
                 </form>
 
-                <a th:href="@{/beneficiaries/list/7}"
+                <a th:href="@{/beneficiaries/list}"
                    class="btn btn-outline-secondary w-100 mt-3">
                     View Beneficiary List
                 </a>

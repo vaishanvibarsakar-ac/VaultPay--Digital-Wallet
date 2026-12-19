@@ -29,16 +29,17 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + normalizedEmail));
+        return new CustomUserDetails(user);
 
-        boolean enabled = user.getStatus() == UserStatus.ACTIVE;
-        boolean accountNonLocked = user.getStatus() != UserStatus.BLOCKED;
+       // boolean enabled = user.getStatus() == UserStatus.ACTIVE;
+       // boolean accountNonLocked = user.getStatus() != UserStatus.BLOCKED;
 
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
-                .disabled(!enabled)
-                .accountLocked(!accountNonLocked)
-                .build();
+//        return org.springframework.security.core.userdetails.User.builder()
+//                .username(user.getEmail())
+//                .password(user.getPassword())
+//                .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
+//                .disabled(!enabled)
+//                .accountLocked(!accountNonLocked)
+//                .build();
     }
 }
