@@ -61,14 +61,16 @@ public class LedgerServiceImpl implements LedgerService {
 		
 		List<LedgerEntry> entries = ledgerEntryRepository.findByTransactionReferenceWithDetails(referenceNumber);
 		
-		if(entries.isEmpty()) {
-			throw new NoSuchElementException("No ledger entries found for transaction number : " + referenceNumber);
+		List<LedgerEntryResponse> accessibleEntries = entries.stream()
+				.filter(entry -> hasWalletAccess(name, entry.getWallet().getId()))
+				.map(this::toResponse)
+				.toList();
+		
+		if(accessibleEntries.isEmpty()) {
+			throw new NoSuchElementException("No ledger entries found for transaction number: " + referenceNumber);
 		}
 		
-		for(LedgerEntry entry : entries) {
-			verifyWalletAccess(name, entry.getWallet().getId());
-		}
-		return entries.stream().map(this::toResponse).toList();
+		return accessibleEntries;
 	}
 
 	@Override
@@ -103,19 +105,29 @@ public class LedgerServiceImpl implements LedgerService {
     }
 	
 	private void verifyWalletAccess(String name, Long walletId) {
-		
-		if(name == null || name.isBlank())
-			throw new AccessDeniedException("Unauthenticated");
-		
-		Wallet wallet = walletRepository.findById(walletId).orElseThrow(()-> new NoSuchElementException("Wallet not found"));
-		
-		boolean isOwner = wallet.getOwner() != null && name.equalsIgnoreCase(wallet.getOwner().getEmail());
-		boolean hasActiveSharedAccess = walletRepository.hasActiveSharedAccess(walletId, name, AccessStatus.ACTIVE);
-		
-		if(!isOwner && !hasActiveSharedAccess) {
-			throw new AccessDeniedException("Access denied for wallet: " + walletId);
-		}
-		
+	    if (!hasWalletAccess(name, walletId)) {
+	        throw new AccessDeniedException(
+	                "Access denied for wallet: " + walletId);
+	    }
+	}
+
+	private boolean hasWalletAccess(String name, Long walletId) {
+	    if (name == null || name.isBlank()) {
+	        throw new AccessDeniedException("Unauthenticated");
+	    }
+
+	    Wallet wallet = walletRepository.findById(walletId)
+	            .orElseThrow(() ->
+	                    new NoSuchElementException("Wallet not found"));
+
+	    boolean isOwner = wallet.getOwner() != null
+	            && name.equalsIgnoreCase(wallet.getOwner().getEmail());
+
+	    boolean hasActiveSharedAccess =
+	            walletRepository.hasActiveSharedAccess(
+	                    walletId, name, AccessStatus.ACTIVE);
+
+	    return isOwner || hasActiveSharedAccess;
 	}
 	
 	private void validateWalletId(Long walletId) {
