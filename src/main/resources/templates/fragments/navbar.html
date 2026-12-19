@@ -70,6 +70,15 @@
                             Wallet Details
                         </a>
                     </li>
+                    
+                    <!--  Ledger Entries -->
+                    <li class="nav-item">
+					    <a class="nav-link"
+					       th:if="${wallet != null}"
+					       th:href="@{/ledger(walletId=${wallet.walletId})}">
+					        Ledger
+					    </a>
+					</li>
 
                 </ul>
 

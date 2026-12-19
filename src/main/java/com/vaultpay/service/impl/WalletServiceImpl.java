@@ -3,6 +3,7 @@ package com.vaultpay.service.impl;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,19 +11,21 @@ import org.springframework.transaction.annotation.Transactional;
 import com.vaultpay.dto.ShareWalletRequest;
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
-
 import com.vaultpay.entity.AccessStatus;
 import com.vaultpay.entity.Permission;
 import com.vaultpay.entity.Role;
+import com.vaultpay.entity.Transaction;
+import com.vaultpay.entity.TransactionStatus;
+import com.vaultpay.entity.TransactionType;
 import com.vaultpay.entity.User;
 import com.vaultpay.entity.Wallet;
 import com.vaultpay.entity.WalletAccess;
 import com.vaultpay.entity.WalletStatus;
-
+import com.vaultpay.repository.TransactionRepository;
 import com.vaultpay.repository.UserRepository;
 import com.vaultpay.repository.WalletAccessRepository;
 import com.vaultpay.repository.WalletRepository;
-
+import com.vaultpay.service.LedgerService;
 import com.vaultpay.service.WalletService;
 
 import lombok.RequiredArgsConstructor;
@@ -35,6 +38,8 @@ public class WalletServiceImpl implements WalletService {
     private final WalletRepository walletRepository;
     private final WalletAccessRepository walletAccessRepository;
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
+    private final LedgerService ledgerService;
 
     // Create wallet for primary owner
     @Override
@@ -147,11 +152,30 @@ public class WalletServiceImpl implements WalletService {
             throw new RuntimeException(
                     "You do not have permission to add money to this wallet");
         }
-
-        wallet.setBalance(wallet.getBalance().add(amount));
-
+        
+        User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+        
+        BigDecimal balanceAfter = wallet.getBalance().add(amount);
+        
+        Transaction transaction = new Transaction();
+        transaction.setUser(user);
+        transaction.setSourceWallet(wallet);
+        transaction.setTransactionType(TransactionType.TOP_UP);
+        transaction.setAmount(amount);
+        transaction.setStatus(TransactionStatus.PENDING);
+        transaction.setReferenceNumber(UUID.randomUUID().toString());
+        transaction.setDescription(request.getDescription());
+        
+        transactionRepository.save(transaction);
+        
+        wallet.setBalance(balanceAfter);
         Wallet updatedWallet = walletRepository.save(wallet);
-
+        
+        ledgerService.recordCredit(transaction, wallet, amount, balanceAfter);
+        
+        transaction.setStatus(TransactionStatus.SUCCESS);
+        transactionRepository.save(transaction);
+        
         return convertToResponse(updatedWallet);
     }
 
