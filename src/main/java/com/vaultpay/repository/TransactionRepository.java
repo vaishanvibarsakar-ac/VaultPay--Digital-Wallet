@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.vaultpay.entity.Transaction;
+import com.vaultpay.entity.TransactionStatus;
 
 @Repository
 public interface TransactionRepository
@@ -30,4 +31,6 @@ public interface TransactionRepository
 
     // Find all transactions of a particular user
     List<Transaction> findByUser_Id(Long userId);
+
+	long countByStatus(TransactionStatus status);
 }

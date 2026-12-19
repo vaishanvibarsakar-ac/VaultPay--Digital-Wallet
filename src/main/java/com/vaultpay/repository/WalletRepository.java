@@ -3,17 +3,14 @@ package com.vaultpay.repository;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.vaultpay.entity.AccessStatus;
-import com.vaultpay.entity.LedgerEntry;
-import com.vaultpay.entity.LedgerEntryType;
 import com.vaultpay.entity.Wallet;
+import com.vaultpay.entity.WalletStatus;
 
 import jakarta.persistence.LockModeType;
 
@@ -101,5 +98,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
             @Param("walletId") Long walletId,
             @Param("email") String email,
             @Param("status") AccessStatus status);
+
+	long countByStatus(WalletStatus status);
 
 }
