@@ -22,4 +22,11 @@ public interface WalletAccessRepository
             Long walletId, Long userId);
 
     List<WalletAccess> findByWallet_Id(Long walletId);
+
+    List<WalletAccess> findByWallet_IdAndAccessStatus(
+            Long walletId, AccessStatus accessStatus);
+
+    // Get pending wallet invitations for a user
+    List<WalletAccess> findByUser_IdAndAccessStatus(
+            Long userId, AccessStatus accessStatus);
 }

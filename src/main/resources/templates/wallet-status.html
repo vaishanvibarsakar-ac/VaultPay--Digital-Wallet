@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Wallet Status</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 { color: #263b60; }
+
+        label {
+            display: block;
+            margin-top: 20px;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+        select { border: 1px solid #ccc; }
+
+        button {
+            background: #263b60;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .info { color: #555; }
+        .error { color: #b42318; margin-top: 15px; }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Manage Wallet Status</h2>
+
+    <p class="info">
+        Wallet ID:
+        <strong th:text="${wallet.walletId}"></strong>
+    </p>
+
+    <p class="info">
+        Current Status:
+        <strong th:text="${wallet.status}"></strong>
+    </p>
+
+    <p class="error"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <form th:action="@{/wallet/status/{userId}/{walletId}
+        (userId=${userId}, walletId=${wallet.walletId})}"
+          th:object="${statusRequest}"
+          method="post">
+
+        <label for="status">Select Wallet Status</label>
+
+        <select id="status" th:field="*{status}" required>
+            <option value="">-- Select Status --</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="BLOCKED">BLOCKED</option>
+            <option value="CLOSED">CLOSED</option>
+        </select>
+
+        <button type="submit">Update Status</button>
+
+    </form>
+
+    <a th:href="@{/wallet/details/{userId}/{walletId}
+        (userId=${userId}, walletId=${wallet.walletId})}">
+        Back to Wallet Details
+    </a>
+
+</div>
+
+</body>
+</html>
