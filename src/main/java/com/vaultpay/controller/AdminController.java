@@ -68,6 +68,38 @@ public class AdminController {
 		return "admin/user-detail";
 	}
 
+	@GetMapping({"/users/edit", "/users/{userId}/edit"})
+	public String editUser(
+			@RequestParam(required = false) Long id,
+			@PathVariable(required = false) Long userId) {
+		Long resolvedUserId = id != null ? id : userId;
+		if (resolvedUserId == null) {
+			return "redirect:/admin/users";
+		}
+		return "redirect:/admin/users/" + resolvedUserId;
+	}
+
+	@PostMapping({"/users/delete", "/users/{userId}/delete"})
+	public String deleteUser(
+			@RequestParam(required = false) Long id,
+			@PathVariable(required = false) Long userId,
+			RedirectAttributes redirectAttributes) {
+		Long resolvedUserId = id != null ? id : userId;
+		if (resolvedUserId == null) {
+			redirectAttributes.addFlashAttribute("errorMessage", "User ID is required.");
+			return "redirect:/admin/users";
+		}
+
+		try {
+			adminService.deactivateUser(resolvedUserId);
+			redirectAttributes.addFlashAttribute("successMessage", "Customer deleted successfully.");
+		} catch (RuntimeException ex) {
+			redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+		}
+
+		return "redirect:/admin/users";
+	}
+
 	@PostMapping("/users/{userId}/block")
 	public String blockUser(@PathVariable Long userId, RedirectAttributes redirectAttributes) {
 

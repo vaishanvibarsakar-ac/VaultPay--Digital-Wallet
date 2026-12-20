@@ -13,12 +13,7 @@
 
 <body class="bg-light">
 
-    <nav class="navbar navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">VaultPay</a>
-            <span class="text-white">Add Beneficiary</span>
-        </div>
-    </nav>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
 
     <div class="container mt-5">
 
@@ -40,7 +35,7 @@
                      th:text="${errorMessage}">
                 </div>
 
-                <form th:action="@{/beneficiaries/add}" method="post">
+                <form th:action="@{/beneficiaries/add}" th:object="${beneficiaryRequest}" method="post">
 <!--  
                     <div class="mb-3">
                         <label class="form-label">Your User ID</label>
@@ -54,19 +49,21 @@
                     <div class="mb-3">
                         <label class="form-label">Recipient User ID</label>
                         <input type="number"
-                               name="recipientUserId"
+                               th:field="*{recipientUserId}"
                                class="form-control"
                                placeholder="Enter recipient User ID"
                                required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('recipientUserId')}" th:errors="*{recipientUserId}"></div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Beneficiary Name</label>
                         <input type="text"
-                               name="beneficiaryName"
+                               th:field="*{beneficiaryName}"
                                class="form-control"
                                placeholder="Enter beneficiary name"
                                required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('beneficiaryName')}" th:errors="*{beneficiaryName}"></div>
                     </div>
 
                     <div class="mb-3">
@@ -74,9 +71,10 @@
                             Account Reference (Optional)
                         </label>
                         <input type="text"
-                               name="accountReference"
+                               th:field="*{accountReference}"
                                class="form-control"
                                placeholder="Enter email or reference">
+                        <div class="text-danger" th:if="${#fields.hasErrors('accountReference')}" th:errors="*{accountReference}"></div>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">

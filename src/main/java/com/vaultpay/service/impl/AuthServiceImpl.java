@@ -75,6 +75,13 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        if (user.getStatus() == com.vaultpay.entity.UserStatus.BLOCKED) {
+            throw new RuntimeException("Your account is blocked. Contact an administrator.");
+        }
+        if (user.getStatus() == com.vaultpay.entity.UserStatus.INACTIVE) {
+            throw new RuntimeException("Your account is inactive.");
+        }
+
         return buildAuthResponse(user);
     }
 
