@@ -3,6 +3,7 @@ package com.vaultpay.controller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -43,6 +44,7 @@ public class AuthPageController {
     public String showLoginPage(
             @RequestParam(value = "logout", required = false) String logout,
             @RequestParam(value = "registered", required = false) String registered,
+            @RequestParam(value = "error", required = false) String error,
             Model model) {
 
         if (!model.containsAttribute("loginRequest")) {
@@ -53,6 +55,9 @@ public class AuthPageController {
         }
         if (registered != null && !model.containsAttribute("successMessage")) {
             model.addAttribute("successMessage", "Registration successful! Please log in.");
+        }
+        if ("access-denied".equals(error)) {
+            model.addAttribute("errorMessage", "You are not allowed to access that page. Please log in with the correct account.");
         }
         return "auth/login";
     }
@@ -116,6 +121,7 @@ public class AuthPageController {
     @RequestMapping("/logout")
     public String logout(HttpServletResponse response) {
         addTokenCookie(response, "", 0);
+        SecurityContextHolder.clearContext();
         return "redirect:/login?logout";
     }
 

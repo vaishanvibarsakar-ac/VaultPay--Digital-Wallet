@@ -12,10 +12,14 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.vaultpay.dto.BeneficiaryResponseDTO;
+import com.vaultpay.dto.BeneficiaryRequest;
 import com.vaultpay.security.CustomUserDetails;
 import com.vaultpay.service.BeneficiaryService;
+import com.vaultpay.service.WalletService;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 
 //@RestController
 @Controller
@@ -24,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class BeneficiaryController {
 
     private final BeneficiaryService beneficiaryService;
+    private final WalletService walletService;
 
     // Add Beneficiary
     @ResponseBody
@@ -70,7 +75,15 @@ public class BeneficiaryController {
     }
  // Show Add Beneficiary Page
     @GetMapping("/beneficiaries/add")
-    public String showAddBeneficiaryPage() {
+ public String showAddBeneficiaryPage(
+         @AuthenticationPrincipal CustomUserDetails userDetails,
+         Model model) {
+     Long userId = userDetails.getUserId();
+     model.addAttribute("userId", userId);
+     model.addAttribute("wallet", walletService.getWalletDetails(userId));
+     if (!model.containsAttribute("beneficiaryRequest")) {
+         model.addAttribute("beneficiaryRequest", new BeneficiaryRequest());
+     }
 
         return "beneficiaries/add";
     }
@@ -79,17 +92,22 @@ public class BeneficiaryController {
     @PostMapping("/beneficiaries/add")
     public String addBeneficiaryFromPage(
     		 @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam Long recipientUserId,
-            @RequestParam String beneficiaryName,
-            @RequestParam(required = false) String accountReference,
+            @Valid @ModelAttribute("beneficiaryRequest") BeneficiaryRequest request,
+            BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes) {
     	 Long userId = userDetails.getUserId();
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("userId", userId);
+            model.addAttribute("wallet", walletService.getWalletDetails(userId));
+            return "beneficiaries/add";
+        }
         try {
             beneficiaryService.addBeneficiary(
                     userId,
-                    recipientUserId,
-                    beneficiaryName,
-                    accountReference
+                    request.getRecipientUserId(),
+                    request.getBeneficiaryName(),
+                    request.getAccountReference()
             );
 
             redirectAttributes.addFlashAttribute(
@@ -118,6 +136,7 @@ public class BeneficiaryController {
 
         model.addAttribute("beneficiaries", beneficiaries);
         model.addAttribute("userId", userId);
+        model.addAttribute("wallet", walletService.getWalletDetails(userId));
 
         return "beneficiaries/list";
     }

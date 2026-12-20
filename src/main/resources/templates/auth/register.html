@@ -32,7 +32,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="phone" class="form-label">Phone (optional)</label>
+                <label for="phone" class="form-label">Phone</label>
                 <input id="phone" type="text" th:field="*{phone}"
                        class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>

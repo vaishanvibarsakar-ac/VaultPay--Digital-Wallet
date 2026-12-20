@@ -20,6 +20,8 @@ public interface AdminService {
 
     void unblockUser(Long userId);
 
+    void deactivateUser(Long userId);
+
     Long blockWallet(Long walletId);
 
     Long unblockWallet(Long walletId);
