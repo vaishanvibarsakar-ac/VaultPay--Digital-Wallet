@@ -4,6 +4,7 @@ package com.vaultpay.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,11 +33,14 @@ public class WalletPageController {
     // 1. Wallet Dashboard
     @GetMapping("/dashboard/{userId}")
     public String showDashboard(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
 
-        WalletResponse wallet = walletService.getWalletDetails(userId);
+        Long requesterId = requireOwnUserId(userId, userDetails);
+        WalletResponse wallet = walletService.getWalletDetails(requesterId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
         model.addAttribute(
                 "transactions",
@@ -48,11 +52,14 @@ public class WalletPageController {
     // 2. Wallet Balance
     @GetMapping("/balance/{userId}")
     public String showBalance(
-            @PathVariable Long userId, Model model) {
+            @PathVariable Long userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
 
-        WalletResponse wallet = walletService.getWalletBalance(userId);
+        Long requesterId = requireOwnUserId(userId, userDetails);
+        WalletResponse wallet = walletService.getWalletBalance(requesterId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
 
         return "balance";
@@ -66,7 +73,7 @@ public class WalletPageController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
-        Long requesterId = userDetails.getUserId();
+        Long requesterId = requireOwnUserId(userId, userDetails);
         WalletResponse wallet =
                 walletService.getWalletById(requesterId, walletId);
 
@@ -82,12 +89,14 @@ public class WalletPageController {
     public String showAddMoneyPage(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         WalletResponse wallet =
-                walletService.getWalletById(userId, walletId);
+                walletService.getWalletById(requesterId, walletId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
         model.addAttribute("topUpRequest", new TopUpRequest());
 
@@ -99,32 +108,34 @@ public class WalletPageController {
     public String addMoney(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute("topUpRequest") TopUpRequest request,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         if (bindingResult.hasErrors()) {
             WalletResponse wallet =
-                    walletService.getWalletById(userId, walletId);
+                    walletService.getWalletById(requesterId, walletId);
 
-            model.addAttribute("userId", userId);
+            model.addAttribute("userId", requesterId);
             model.addAttribute("wallet", wallet);
             return "add-money";
         }
 
         try {
-            walletService.topUpWallet(userId, walletId, request);
+            walletService.topUpWallet(requesterId, walletId, request);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Money added successfully!");
 
-            return "redirect:/wallet/dashboard/" + userId;
+            return "redirect:/wallet/dashboard/" + requesterId;
 
         } catch (RuntimeException ex) {
-            model.addAttribute("userId", userId);
+            model.addAttribute("userId", requesterId);
             model.addAttribute("wallet",
-                    walletService.getWalletById(userId, walletId));
+                    walletService.getWalletById(requesterId, walletId));
             model.addAttribute("errorMessage", ex.getMessage());
 
             return "add-money";
@@ -136,11 +147,13 @@ public class WalletPageController {
     public String showStatusPage(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
-        model.addAttribute("userId", userId);
+        Long requesterId = requireOwnUserId(userId, userDetails);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet",
-                walletService.getWalletById(userId, walletId));
+                walletService.getWalletById(requesterId, walletId));
         model.addAttribute("statusRequest",
                 new UpdateWalletStatusRequest());
 
@@ -152,31 +165,33 @@ public class WalletPageController {
     public String updateStatus(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute("statusRequest")
             UpdateWalletStatusRequest request,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         if (bindingResult.hasErrors()) {
-            model.addAttribute("userId", userId);
+            model.addAttribute("userId", requesterId);
             model.addAttribute("wallet",
-                    walletService.getWalletById(userId, walletId));
+                    walletService.getWalletById(requesterId, walletId));
             return "wallet-status";
         }
 
         try {
-            walletService.updateWalletStatus(userId, walletId, request);
+            walletService.updateWalletStatus(requesterId, walletId, request);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Wallet status updated successfully!");
 
-            return "redirect:/wallet/details/" + userId + "/" + walletId;
+            return "redirect:/wallet/details/" + requesterId + "/" + walletId;
 
         } catch (RuntimeException ex) {
-            model.addAttribute("userId", userId);
+            model.addAttribute("userId", requesterId);
             model.addAttribute("wallet",
-                    walletService.getWalletById(userId, walletId));
+                    walletService.getWalletById(requesterId, walletId));
             model.addAttribute("errorMessage", ex.getMessage());
             return "wallet-status";
         }
@@ -190,7 +205,7 @@ public class WalletPageController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
-        Long requesterId = userDetails.getUserId();
+        Long requesterId = requireOwnUserId(userId, userDetails);
         WalletResponse wallet =
                 walletService.getWalletById(requesterId, walletId);
 
@@ -217,7 +232,7 @@ public class WalletPageController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
-        Long requesterId = userDetails.getUserId();
+        Long requesterId = requireOwnUserId(userId, userDetails);
         try {
             if (bindingResult.hasErrors()) {
                 redirectAttributes.addFlashAttribute(
@@ -247,12 +262,14 @@ public class WalletPageController {
     public String showShareWalletPage(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         WalletResponse wallet =
-                walletService.getWalletById(userId, walletId);
+                walletService.getWalletById(requesterId, walletId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
         model.addAttribute("shareRequest", new ShareWalletRequest());
 
@@ -264,20 +281,22 @@ public class WalletPageController {
     public String shareWallet(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute("shareRequest")
             ShareWalletRequest request,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         try {
             if (bindingResult.hasErrors()) {
                 redirectAttributes.addFlashAttribute(
                         "errorMessage", "Please provide a valid user and permission.");
 
-                return "redirect:/wallet/details/" + userId + "/" + walletId;
+                return "redirect:/wallet/details/" + requesterId + "/" + walletId;
             }
 
-            walletService.shareWallet(userId, walletId, request);
+            walletService.shareWallet(requesterId, walletId, request);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Wallet invitation created successfully!");
@@ -287,7 +306,7 @@ public class WalletPageController {
                     "errorMessage", ex.getMessage());
         }
 
-        return "redirect:/wallet/details/" + userId + "/" + walletId;
+        return "redirect:/wallet/details/" + requesterId + "/" + walletId;
     }
 
     // 11. Accept Shared Wallet Invitation
@@ -295,10 +314,12 @@ public class WalletPageController {
     public String acceptInvitation(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = requireOwnUserId(userId, userDetails);
         try {
-            walletService.acceptWalletInvitation(userId, walletId);
+            walletService.acceptWalletInvitation(requesterId, walletId);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Wallet invitation accepted!");
@@ -308,7 +329,7 @@ public class WalletPageController {
                     "errorMessage", ex.getMessage());
         }
 
-        return "redirect:/wallet/details/" + userId + "/" + walletId;
+        return "redirect:/wallet/details/" + requesterId + "/" + walletId;
     }
 
     // 12. Revoke Shared Wallet Access
@@ -320,7 +341,7 @@ public class WalletPageController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             RedirectAttributes redirectAttributes) {
 
-        Long requesterId = userDetails.getUserId();
+        Long requesterId = requireOwnUserId(userId, userDetails);
         try {
             walletService.revokeWalletAccess(
                     requesterId, walletId, targetUserId);
@@ -341,13 +362,26 @@ public class WalletPageController {
     @GetMapping("/invitations/{userId}")
     public String showPendingWalletInvitations(
             @PathVariable Long userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
-        model.addAttribute("userId", userId);
+        Long requesterId = requireOwnUserId(userId, userDetails);
+        model.addAttribute("userId", requesterId);
 
         model.addAttribute("invitations",
-                walletService.getPendingWalletInvitations(userId));
+                walletService.getPendingWalletInvitations(requesterId));
 
         return "wallet-invitations";
+    }
+
+    private Long requireOwnUserId(
+            Long requestedUserId,
+            CustomUserDetails userDetails) {
+
+        if (userDetails == null || !userDetails.getUserId().equals(requestedUserId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        return userDetails.getUserId();
     }
 }

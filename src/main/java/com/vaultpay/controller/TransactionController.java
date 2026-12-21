@@ -56,8 +56,11 @@ public class TransactionController {
 
 	@ResponseBody
 	@GetMapping("/api/transactions/wallet/{walletId}")
-	public ResponseEntity<List<TransactionResponseDTO>> getWalletTransactions(@PathVariable Long walletId) {
+	public ResponseEntity<List<TransactionResponseDTO>> getWalletTransactions(
+			@PathVariable Long walletId,
+			@AuthenticationPrincipal CustomUserDetails userDetails) {
 
+		walletService.getWalletById(userDetails.getUserId(), walletId);
 		return ResponseEntity.ok(transactionService.getWalletTransactions(walletId));
 	}
 

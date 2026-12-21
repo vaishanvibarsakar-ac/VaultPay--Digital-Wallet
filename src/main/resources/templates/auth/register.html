@@ -46,7 +46,8 @@
                 <label for="password" class="form-label">Password</label>
                 <input id="password" type="password" th:field="*{password}"
                        class="form-control" minlength="6" maxlength="100"
-                       pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{6,100}"
+                       
+                       pattern="^(?=.*[A-Za-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{6,100}$"
                        title="Use 6 to 100 letters and numbers, including at least one letter and one number."
                        required
                        th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
