@@ -9,7 +9,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public class TransferRequest {
-    // Set automatically from the authenticated user's wallet in the controller.
+    @NotNull(message = "Source wallet is required")
+    @Positive(message = "Select a valid source wallet")
     private Long sourceWalletId;
 
     @NotNull(message = "Beneficiary is required")

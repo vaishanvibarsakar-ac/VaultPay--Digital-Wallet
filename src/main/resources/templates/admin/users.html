@@ -27,8 +27,11 @@
 						th:href="@{/admin/users}">Users</a></li>
 					<li class="nav-item"><a class="nav-link"
 						th:href="@{/ledger/admin}">Ledger</a></li>
-					<li class="nav-item"><a class="nav-link" th:href="@{/logout}">Log
-							out</a></li>
+					<li class="nav-item">
+						<form th:action="@{/logout}" method="post" class="d-inline">
+							<button type="submit" class="nav-link border-0 bg-transparent">Log out</button>
+						</form>
+					</li>
 				</ul>
 			</div>
 		</div>
@@ -112,10 +115,6 @@
 							th:text="${user.status}"> ACTIVE </span></td>
 						<td th:text="${user.createdAt}">2026-01-01</td>
 						<td>
-							<a class="btn btn-sm btn-warning"
-							   th:href="@{/admin/users/edit(id=${user.id})}">
-								Edit
-							</a>
 							<form th:action="@{/admin/users/delete(id=${user.id})}"
 								  method="post"
 								  class="d-inline"

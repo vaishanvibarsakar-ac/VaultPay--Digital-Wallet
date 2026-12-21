@@ -10,7 +10,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -40,7 +39,7 @@ public class AuthPageController {
         this.jwtExpirationSeconds = jwtExpirationMs / 1000L;
     }
 
-    @GetMapping("/login")
+    @GetMapping({"/", "/login"})
     public String showLoginPage(
             @RequestParam(value = "logout", required = false) String logout,
             @RequestParam(value = "registered", required = false) String registered,
@@ -118,7 +117,7 @@ public class AuthPageController {
         }
     }
 
-    @RequestMapping("/logout")
+    @PostMapping("/logout")
     public String logout(HttpServletResponse response) {
         addTokenCookie(response, "", 0);
         SecurityContextHolder.clearContext();

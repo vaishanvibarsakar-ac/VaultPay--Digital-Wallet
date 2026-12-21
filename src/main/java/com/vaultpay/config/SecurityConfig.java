@@ -35,6 +35,8 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
 
+            .logout(AbstractHttpConfigurer::disable)
+
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -69,7 +71,10 @@ public class SecurityConfig {
                                 .sameSite("Lax")
                                 .build();
                             response.setHeader(HttpHeaders.SET_COOKIE, expiredCookie.toString());
-                            response.sendRedirect(request.getContextPath() + "/login?error=access-denied");
+                            response.sendError(
+                                HttpServletResponse.SC_FORBIDDEN,
+                                "You do not have permission to access this page."
+                            );
                         }
                     }
                 )
