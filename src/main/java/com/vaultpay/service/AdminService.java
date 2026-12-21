@@ -14,15 +14,14 @@ public interface AdminService {
 
 	PageResponseDTO<AdminUserListItem> getUsers(String search, UserStatus status, Pageable pageable);
 
-    AdminUserDetails getUserDetails(Long userId);
+	AdminUserDetails getUserDetails(Long userId);
 
-    void blockUser(Long userId);
+	void blockUser(Long userId);
 
-    void unblockUser(Long userId);
+	void unblockUser(Long userId);
 
-    Long blockWallet(Long walletId);
+	Long blockWallet(Long walletId);
 
-    Long unblockWallet(Long walletId);
+	Long unblockWallet(Long walletId);
 
 }
-
