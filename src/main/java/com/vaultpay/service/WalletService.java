@@ -6,7 +6,6 @@ import java.util.List;
 import com.vaultpay.dto.ShareWalletRequest;
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
-import com.vaultpay.dto.UpdateWalletCurrencyRequest;
 import com.vaultpay.dto.UpdateWalletStatusRequest;
 import com.vaultpay.dto.UpdateWalletPermissionRequest;
 import com.vaultpay.entity.WalletAccess;
@@ -35,10 +34,6 @@ public interface WalletService {
 
     void revokeWalletAccess(
             Long ownerId, Long walletId, Long targetUserId);
-
-    WalletResponse updateWalletCurrency(
-            Long ownerId, Long walletId,
-            UpdateWalletCurrencyRequest request);
 
     WalletResponse updateWalletStatus(
             Long ownerId, Long walletId,

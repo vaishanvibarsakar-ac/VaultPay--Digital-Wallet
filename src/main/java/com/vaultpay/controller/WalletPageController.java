@@ -11,7 +11,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
 import com.vaultpay.dto.ShareWalletRequest;
-import com.vaultpay.dto.UpdateWalletCurrencyRequest;
 import com.vaultpay.dto.UpdateWalletStatusRequest;
 import com.vaultpay.dto.UpdateWalletPermissionRequest;
 import com.vaultpay.entity.WalletAccess;
@@ -132,58 +131,7 @@ public class WalletPageController {
         }
     }
 
-    // 6. Display Currency Management Page
-    @GetMapping("/currency/{userId}/{walletId}")
-    public String showCurrencyPage(
-            @PathVariable Long userId,
-            @PathVariable Long walletId,
-            Model model) {
-
-        model.addAttribute("userId", userId);
-        model.addAttribute("wallet",
-                walletService.getWalletById(userId, walletId));
-        model.addAttribute("currencyRequest",
-                new UpdateWalletCurrencyRequest());
-
-        return "wallet-currency";
-    }
-
-    // 7. Update Wallet Currency
-    @PostMapping("/currency/{userId}/{walletId}")
-    public String updateCurrency(
-            @PathVariable Long userId,
-            @PathVariable Long walletId,
-            @Valid @ModelAttribute("currencyRequest")
-            UpdateWalletCurrencyRequest request,
-            BindingResult bindingResult,
-            Model model,
-            RedirectAttributes redirectAttributes) {
-
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("userId", userId);
-            model.addAttribute("wallet",
-                    walletService.getWalletById(userId, walletId));
-            return "wallet-currency";
-        }
-
-        try {
-            walletService.updateWalletCurrency(userId, walletId, request);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "Wallet currency updated successfully!");
-
-            return "redirect:/wallet/details/" + userId + "/" + walletId;
-
-        } catch (RuntimeException ex) {
-            model.addAttribute("userId", userId);
-            model.addAttribute("wallet",
-                    walletService.getWalletById(userId, walletId));
-            model.addAttribute("errorMessage", ex.getMessage());
-            return "wallet-currency";
-        }
-    }
-
-    // 8. Display Wallet Status Management Page
+    // 6. Display Wallet Status Management Page
     @GetMapping("/status/{userId}/{walletId}")
     public String showStatusPage(
             @PathVariable Long userId,
@@ -199,7 +147,7 @@ public class WalletPageController {
         return "wallet-status";
     }
 
-    // 9. Update Wallet Status
+    // 7. Update Wallet Status
     @PostMapping("/status/{userId}/{walletId}")
     public String updateStatus(
             @PathVariable Long userId,
@@ -234,7 +182,7 @@ public class WalletPageController {
         }
     }
 
-    // 10. Display Shared Wallet Members
+    // 8. Display Shared Wallet Members
     @GetMapping("/shared-members/{userId}/{walletId}")
     public String showSharedMembers(
             @PathVariable Long userId,
@@ -257,7 +205,7 @@ public class WalletPageController {
         return "shared-members";
     }
 
-    // 11. Update Shared Member Permission
+    // 9. Update Shared Member Permission
     @PostMapping("/permission/{userId}/{walletId}/{targetUserId}")
     public String updatePermission(
             @PathVariable Long userId,
@@ -311,7 +259,7 @@ public class WalletPageController {
         return "share-wallet";
     }
     
-    // 12. Share Wallet with Another User
+    // 10. Share Wallet with Another User
     @PostMapping("/share/{userId}/{walletId}")
     public String shareWallet(
             @PathVariable Long userId,
@@ -342,7 +290,7 @@ public class WalletPageController {
         return "redirect:/wallet/details/" + userId + "/" + walletId;
     }
 
-    // 13. Accept Shared Wallet Invitation
+    // 11. Accept Shared Wallet Invitation
     @PostMapping("/accept/{userId}/{walletId}")
     public String acceptInvitation(
             @PathVariable Long userId,
@@ -363,7 +311,7 @@ public class WalletPageController {
         return "redirect:/wallet/details/" + userId + "/" + walletId;
     }
 
-    // 14. Revoke Shared Wallet Access
+    // 12. Revoke Shared Wallet Access
     @PostMapping("/revoke/{userId}/{walletId}/{targetUserId}")
     public String revokeAccess(
             @PathVariable Long userId,

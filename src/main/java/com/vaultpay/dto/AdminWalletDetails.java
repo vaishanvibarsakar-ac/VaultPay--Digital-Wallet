@@ -8,7 +8,6 @@ import com.vaultpay.entity.WalletStatus;
 public record AdminWalletDetails(
         Long walletId,
         BigDecimal balance,
-        String currency,
         WalletStatus status,
         LocalDateTime createdAt) {
 }

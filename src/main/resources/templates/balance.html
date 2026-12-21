@@ -56,7 +56,7 @@
                     <h5>Current Available Balance</h5>
 
                     <h1 class="wallet-balance"
-                        th:text="${wallet.currency + ' ' +
+                        th:text="${'INR ' +
                         #numbers.formatDecimal(wallet.balance, 1, 2)}">
 
                         INR 0.00
@@ -77,14 +77,6 @@
                         Wallet Status:
 
                         <strong th:text="${wallet.status}">
-                        </strong>
-                    </p>
-
-
-                    <p>
-                        Currency:
-
-                        <strong th:text="${wallet.currency}">
                         </strong>
                     </p>
 

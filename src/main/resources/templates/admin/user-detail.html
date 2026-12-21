@@ -15,7 +15,7 @@
 				Admin</a>
 			<div class="navbar-nav ms-auto">
 				<a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a> <a
-					class="nav-link" th:href="@{/admin/users}">Users</a> <a
+					class="nav-link" th:href="@{/admin/users}">Users</a>
 					<form th:action="@{/logout}" method="post" class="d-inline">
 						<button type="submit" class="nav-link border-0 bg-transparent">Log out</button>
 					</form>
@@ -88,8 +88,7 @@
 					<thead class="table-dark">
 						<tr>
 							<th>Wallet ID</th>
-							<th class="text-end">Balance</th>
-							<th>Currency</th>
+							<th class="text-end">Balance (INR)</th>
 							<th>Status</th>
 							<th>Created</th>
 							<th>Action</th>
@@ -97,14 +96,13 @@
 					</thead>
 					<tbody>
 						<tr th:if="${#lists.isEmpty(user.wallets)}">
-							<td colspan="6" class="text-center text-muted py-4">This
+							<td colspan="5" class="text-center text-muted py-4">This
 								customer has no owned wallets.</td>
 						</tr>
 						<tr th:each="wallet : ${user.wallets}">
 							<td th:text="${wallet.walletId}">1</td>
 							<td class="text-end"
 								th:text="${#numbers.formatDecimal(wallet.balance, 1, 2)}">0.00</td>
-							<td th:text="${wallet.currency}">INR</td>
 							<td th:text="${wallet.status}">ACTIVE</td>
 							<td th:text="${wallet.createdAt}">Date</td>
 							<td>
@@ -142,8 +140,8 @@
 							<th>Reference</th>
 							<th>Wallet ID</th>
 							<th>Type</th>
-							<th class="text-end">Amount</th>
-							<th class="text-end">Balance After</th>
+							<th class="text-end">Amount (INR)</th>
+							<th class="text-end">Balance After (INR)</th>
 							<th>Created</th>
 						</tr>
 					</thead>

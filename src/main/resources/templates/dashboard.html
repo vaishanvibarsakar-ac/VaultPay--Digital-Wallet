@@ -57,7 +57,7 @@
                     <h5>Available Balance</h5>
 
                     <h1 class="wallet-balance"
-                        th:text="${wallet.currency + ' ' + #numbers.formatDecimal(wallet.balance, 1, 2)}">
+                        th:text="${'INR ' + #numbers.formatDecimal(wallet.balance, 1, 2)}">
                         INR 0.00
                     </h1>
 
@@ -98,11 +98,6 @@
                     </p>
 
                     <p>
-                        Currency:
-                        <strong th:text="${wallet.currency}"></strong>
-                    </p>
-
-                    <p>
                         Status:
                         <strong th:text="${wallet.status}"></strong>
                     </p>
@@ -136,7 +131,7 @@
                             <th>Reference Number</th>
                             <th>Transaction Type</th>
                             <th>Direction</th>
-                            <th>Amount</th>
+                            <th>Amount (INR)</th>
                             <th>Status</th>
                             <th>Date</th>
                         </tr>
@@ -169,7 +164,7 @@
                                 : (tx.destinationWalletId == wallet.walletId ? 'Received' : 'Sent')">
                             </td>
 
-                            <td th:text="${wallet.currency + ' ' + #numbers.formatDecimal(tx.amount, 1, 2)}">
+                            <td th:text="${#numbers.formatDecimal(tx.amount, 1, 2)}">
                             </td>
 
                             <td th:text="${tx.status}">

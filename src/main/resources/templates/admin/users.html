@@ -50,12 +50,14 @@
 					Total: <span th:text="${totalElements}">0</span>
 				</p>
 			</div>
-			<a class="btn btn-outline-secondary" th:href="@{/admin/users}">Dashboard</a>
 		</div>
 
 		<form th:action="@{/admin/users}" method="get"
 			class="card card-body mb-4">
 			<div class="row g-3 align-items-end">
+				<div class="col-12">
+					<p class="form-text mb-0">All filters are optional. Leave them blank to show all users.</p>
+				</div>
 				<div class="col-md-6 col-lg-5">
 					<label for="search" class="form-label">Search</label> <input
 						id="search" name="search" type="search" class="form-control"

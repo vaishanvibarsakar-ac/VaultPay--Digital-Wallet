@@ -50,8 +50,9 @@ public class AdminServiceImpl implements AdminService {
 
 	@Override
 	public PageResponseDTO<AdminUserListItem> getUsers(String search, UserStatus status, Pageable pageable) {
+		String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
 
-		return PageResponseDTO.from(userRepository.findAdminUsers(Role.CUSTOMER, status, search, pageable)
+		return PageResponseDTO.from(userRepository.findAdminUsers(Role.CUSTOMER, status, normalizedSearch, pageable)
 				.map(user -> new AdminUserListItem(user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
 						user.getStatus(), user.getCreatedAt())));
 	}
@@ -61,7 +62,7 @@ public class AdminServiceImpl implements AdminService {
 		User user = getCustomer(userId);
 
 		List<AdminWalletDetails> wallets = walletRepository.findByOwner_IdOrderByCreatedAtDesc(userId).stream()
-				.map(wallet -> new AdminWalletDetails(wallet.getId(), wallet.getBalance(), wallet.getCurrency(),
+				.map(wallet -> new AdminWalletDetails(wallet.getId(), wallet.getBalance(),
 						wallet.getStatus(), wallet.getCreatedAt()))
 				.toList();
 

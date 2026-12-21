@@ -78,8 +78,12 @@ public class LedgerServiceImpl implements LedgerService {
 			String referenceNumber, LedgerEntryType entryType, LocalDateTime from, LocalDateTime to, Pageable pageable) {
 		
 		validateDateRange(from, to);
+		String normalizedReferenceNumber = referenceNumber == null || referenceNumber.isBlank()
+				? null
+				: referenceNumber.trim();
 		
-		Page<LedgerEntry> page = ledgerEntryRepository.findAllFilteredForAdmin(walletId, transactionId, referenceNumber, entryType, from, to, pageable);
+		Page<LedgerEntry> page = ledgerEntryRepository.findAllFilteredForAdmin(
+				walletId, transactionId, normalizedReferenceNumber, entryType, from, to, pageable);
 		
 		return PageResponseDTO.from(page.map(this::toResponse));
 	}

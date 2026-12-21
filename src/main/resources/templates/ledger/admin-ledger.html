@@ -118,6 +118,10 @@
                    th:value="${to}">
         </div>
 
+        <div class="col-12">
+            <p class="form-text mb-0">All filters are optional. Leave them blank to show all ledger entries.</p>
+        </div>
+
         <input type="hidden"
                name="size"
                th:value="${pageSize}">
@@ -151,8 +155,8 @@
                 <th>Reference Number</th>
                 <th>Wallet ID</th>
                 <th>Type</th>
-                <th class="text-end">Amount</th>
-                <th class="text-end">Balance After</th>
+                <th class="text-end">Amount (INR)</th>
+                <th class="text-end">Balance After (INR)</th>
                 <th>Created At</th>
             </tr>
             </thead>

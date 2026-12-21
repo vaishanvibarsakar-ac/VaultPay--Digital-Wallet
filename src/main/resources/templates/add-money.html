@@ -174,16 +174,10 @@
                     </p>
 
                     <p>
-                        Current Balance:
+                        Current Balance (INR):
                         <strong>
-                            <span th:text="${wallet.currency}"></span>
                             <span th:text="${#numbers.formatDecimal(wallet.balance, 1, 2)}"></span>
                         </strong>
-                    </p>
-
-                    <p>
-                        Currency:
-                        <strong th:text="${wallet.currency}"></strong>
                     </p>
 
                     <p>

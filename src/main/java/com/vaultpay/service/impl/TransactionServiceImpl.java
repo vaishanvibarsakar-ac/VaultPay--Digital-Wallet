@@ -180,11 +180,6 @@ public class TransactionServiceImpl implements TransactionService {
                     "Source and destination wallets cannot be same");
         }
 
-        if (!sourceWallet.getCurrency().equals(destinationWallet.getCurrency())) {
-            throw new IllegalArgumentException(
-                    "Wallet currencies do not match");
-        }
-
         // 10. Check sufficient balance
         BigDecimal senderBalance = sourceWallet.getBalance();
 

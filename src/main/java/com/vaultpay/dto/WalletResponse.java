@@ -21,8 +21,6 @@ public class WalletResponse {
 
     private BigDecimal balance;
 
-    private String currency;
-
     private String status;
 
     private LocalDateTime createdAt;

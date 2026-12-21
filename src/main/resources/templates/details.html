@@ -69,21 +69,15 @@
 
                 <hr>
 
-                <!-- Balance and Currency -->
+                <!-- Balance -->
                 <div class="row mb-3">
 
                     <div class="col-md-6">
-                        <strong>Current Balance</strong>
+                        <strong>Current Balance (INR)</strong>
 
                         <p class="wallet-balance">
-                            <span th:text="${wallet.currency}">INR</span>
                             <span th:text="${wallet.balance}">0.00</span>
                         </p>
-                    </div>
-
-                    <div class="col-md-6">
-                        <strong>Currency</strong>
-                        <p th:text="${wallet.currency}">INR</p>
                     </div>
 
                 </div>
@@ -111,14 +105,6 @@
                 <h5 class="mb-3">Wallet Management</h5>
 
                 <div class="d-flex flex-wrap gap-2 mb-4">
-
-                    <!-- Manage Currency -->
-                    <a th:href="@{/wallet/currency/{userId}/{walletId}
-                         (userId=${userId}, walletId=${wallet.walletId})}"
-                       th:if="${isOwner}"
-                       class="btn btn-outline-primary">
-                        Manage Currency
-                    </a>
 
                     <!-- Manage Status -->
                     <a th:href="@{/wallet/status/{userId}/{walletId}

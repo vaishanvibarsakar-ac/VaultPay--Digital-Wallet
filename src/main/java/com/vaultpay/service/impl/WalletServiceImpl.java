@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.vaultpay.dto.ShareWalletRequest;
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
-import com.vaultpay.dto.UpdateWalletCurrencyRequest;
 import com.vaultpay.dto.UpdateWalletStatusRequest;
 import com.vaultpay.dto.UpdateWalletPermissionRequest;
 
@@ -67,7 +66,6 @@ public class WalletServiceImpl implements WalletService {
         Wallet wallet = new Wallet();
         wallet.setOwner(user);
         wallet.setBalance(BigDecimal.ZERO);
-        wallet.setCurrency("INR");
         wallet.setStatus(WalletStatus.ACTIVE);
 
         return convertToResponse(walletRepository.save(wallet));
@@ -369,50 +367,7 @@ public class WalletServiceImpl implements WalletService {
         walletAccessRepository.save(access);
     }
 
-    // 11. Update wallet currency - primary owner only
-    @Override
-    public WalletResponse updateWalletCurrency(
-            Long ownerId,
-            Long walletId,
-            UpdateWalletCurrencyRequest request) {
-
-        if (request == null || request.getCurrency() == null
-                || request.getCurrency().isBlank()) {
-
-            throw new RuntimeException("Currency is required");
-        }
-
-        Wallet wallet = walletRepository
-                .findByIdAndOwner_Id(walletId, ownerId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Only the primary owner can update currency"));
-
-        if (wallet.getStatus() != WalletStatus.ACTIVE) {
-            throw new RuntimeException(
-                    "Only an active wallet can change currency");
-        }
-
-        if (wallet.getBalance().compareTo(BigDecimal.ZERO) != 0) {
-            throw new RuntimeException(
-                    "Currency cannot be changed while wallet balance is non-zero");
-        }
-
-        String currency =
-                request.getCurrency().trim().toUpperCase();
-
-        if (!List.of("INR", "USD", "EUR", "GBP")
-                .contains(currency)) {
-
-            throw new RuntimeException("Unsupported currency");
-        }
-
-        wallet.setCurrency(currency);
-
-        return convertToResponse(walletRepository.save(wallet));
-    }
-
-    // 12. Update wallet status - primary owner only
+    // 11. Update wallet status - primary owner only
     @Override
     public WalletResponse updateWalletStatus(
             Long ownerId,
@@ -517,7 +472,6 @@ public class WalletServiceImpl implements WalletService {
                 wallet.getId(),
                 wallet.getOwner().getId(),
                 wallet.getBalance(),
-                wallet.getCurrency(),
                 wallet.getStatus().name(),
                 wallet.getCreatedAt()
         );

@@ -50,7 +50,7 @@
 							<option th:each="w : ${transferableWallets}"
 								th:value="${w.walletId}"
 								th:text="${(w.userId == userId ? 'Personal wallet' : 'Shared wallet')
-									+ ' #' + w.walletId + ' - ' + w.currency + ' ' + w.balance}">
+									+ ' #' + w.walletId + ' - INR ' + w.balance}">
 							</option>
 						</select>
 						<div class="text-danger" th:if="${#fields.hasErrors('sourceWalletId')}"

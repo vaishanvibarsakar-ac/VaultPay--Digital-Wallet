@@ -28,9 +28,6 @@ public class Wallet extends BaseEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
 
-    @Column(nullable = false, length = 10)
-    private String currency = "INR";
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private WalletStatus status = WalletStatus.ACTIVE;
