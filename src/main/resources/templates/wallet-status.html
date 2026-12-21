@@ -84,6 +84,7 @@
             <option value="BLOCKED">BLOCKED</option>
             <option value="CLOSED">CLOSED</option>
         </select>
+        <p class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></p>
 
         <button type="submit">Update Status</button>
 

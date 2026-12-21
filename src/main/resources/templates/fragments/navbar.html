@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
@@ -54,9 +53,9 @@
                     <!-- Add Money -->
                     <li class="nav-item">
                         <a class="nav-link"
-                           th:if="${wallet != null}"
+                           th:if="${wallet != null or walletId != null}"
                            th:href="@{/wallet/add-money/{userId}/{walletId}
-                           (userId=${userId},walletId=${wallet.walletId})}">
+                           (userId=${userId},walletId=${wallet != null ? wallet.walletId : walletId})}">
                             Add Money
                         </a>
                     </li>
@@ -64,9 +63,9 @@
                     <!-- Wallet Details -->
                     <li class="nav-item">
                         <a class="nav-link"
-                           th:if="${wallet != null}"
+                           th:if="${wallet != null or walletId != null}"
                            th:href="@{/wallet/details/{userId}/{walletId}
-                           (userId=${userId},walletId=${wallet.walletId})}">
+                           (userId=${userId},walletId=${wallet != null ? wallet.walletId : walletId})}">
                             Wallet Details
                         </a>
                     </li>
@@ -74,11 +73,34 @@
                     <!--  Ledger Entries -->
                     <li class="nav-item">
 					    <a class="nav-link"
-					       th:if="${wallet != null}"
-					       th:href="@{/ledger(walletId=${wallet.walletId})}">
+					       th:if="${wallet != null or walletId != null}"
+					       th:href="@{/ledger(walletId=${wallet != null ? wallet.walletId : walletId})}">
 					        Ledger
 					    </a>
 					</li>
+
+                    <!-- Beneficiaries -->
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/beneficiaries/list}">
+                            Beneficiaries
+                        </a>
+                    </li>
+
+                    <!-- Transfer Money -->
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/transactions/transfer}">
+                            Transfer Money
+                        </a>
+                    </li>
+
+                    <!-- Logout -->
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="nav-link border-0 bg-transparent">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
 
                 </ul>
 

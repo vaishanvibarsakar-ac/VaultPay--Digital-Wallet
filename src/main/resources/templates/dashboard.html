@@ -135,6 +135,7 @@
                         <tr>
                             <th>Reference Number</th>
                             <th>Transaction Type</th>
+                            <th>Direction</th>
                             <th>Amount</th>
                             <th>Status</th>
                             <th>Date</th>
@@ -147,7 +148,7 @@
                         <!-- Empty Transaction Message -->
                         <tr th:if="${transactions == null or #lists.isEmpty(transactions)}">
 
-                            <td colspan="5"
+                            <td colspan="6"
                                 class="text-center">
                                 No transactions available.
                             </td>
@@ -161,6 +162,11 @@
                             </td>
 
                             <td th:text="${tx.transactionType}">
+                            </td>
+
+                            <td th:text="${tx.transactionType.toString() == 'TOP_UP'}
+                                ? 'Credit'
+                                : (tx.destinationWalletId == wallet.walletId ? 'Received' : 'Sent')">
                             </td>
 
                             <td th:text="${wallet.currency + ' ' + #numbers.formatDecimal(tx.amount, 1, 2)}">

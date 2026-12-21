@@ -3,6 +3,8 @@ package com.vaultpay.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -12,6 +14,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.vaultpay.security.JwtAuthenticationFilter;
 
@@ -32,6 +35,8 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
 
+            .logout(AbstractHttpConfigurer::disable)
+
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -50,10 +55,28 @@ public class SecurityConfig {
                     }
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) ->
-                    response.sendError(
-                        HttpServletResponse.SC_FORBIDDEN,
-                        "Access Denied"
-                    )
+                    {
+                        if (request.getRequestURI().startsWith("/api/")) {
+                            response.sendError(
+                                HttpServletResponse.SC_FORBIDDEN,
+                                "Access Denied"
+                            );
+                        } else {
+                            SecurityContextHolder.clearContext();
+                            ResponseCookie expiredCookie = ResponseCookie
+                                .from(JwtAuthenticationFilter.TOKEN_COOKIE_NAME, "")
+                                .httpOnly(true)
+                                .path("/")
+                                .maxAge(0)
+                                .sameSite("Lax")
+                                .build();
+                            response.setHeader(HttpHeaders.SET_COOKIE, expiredCookie.toString());
+                            response.sendError(
+                                HttpServletResponse.SC_FORBIDDEN,
+                                "You do not have permission to access this page."
+                            );
+                        }
+                    }
                 )
             )
 
@@ -82,8 +105,18 @@ public class SecurityConfig {
                 // Admin-only endpoints
                 .requestMatchers(
                     "/api/admin/**",
-                    "/admin/**"
+                    "/admin/**",
+                    "/ledger/admin"
                 ).hasRole("ADMIN")
+
+                // Customer-only endpoints
+                .requestMatchers(
+                    "/wallet/**",
+                    "/beneficiaries/**",
+                    "/transactions/**",
+                    "/ledger",
+                    "/ledger/**"
+                ).hasRole("CUSTOMER")
 
                 // All remaining endpoints require authentication
                 .anyRequest().authenticated()

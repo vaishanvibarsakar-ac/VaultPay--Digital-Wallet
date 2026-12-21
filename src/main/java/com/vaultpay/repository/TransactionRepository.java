@@ -23,6 +23,10 @@ public interface TransactionRepository
     // Find transactions received in a destination wallet
     List<Transaction> findByDestinationWallet_IdOrderByCreatedAtDesc(Long walletId);
 
+    // Find the latest transactions involving a wallet as sender or recipient
+    List<Transaction> findTop5BySourceWallet_IdOrDestinationWallet_IdOrderByCreatedAtDesc(
+            Long sourceWalletId, Long destinationWalletId);
+
     // Find transaction using reference number
     Optional<Transaction> findByReferenceNumber(String referenceNumber);
 

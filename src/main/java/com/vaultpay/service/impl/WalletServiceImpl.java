@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -106,6 +107,22 @@ public class WalletServiceImpl implements WalletService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<WalletResponse> getTransferableWallets(Long userId) {
+        return walletRepository.findAccessibleWallets(userId, AccessStatus.ACTIVE)
+                .stream()
+                .filter(wallet -> wallet.getStatus() == WalletStatus.ACTIVE)
+                .filter(wallet -> wallet.getOwner().getId().equals(userId)
+                        || walletAccessRepository
+                                .findByWallet_IdAndUser_IdAndAccessStatus(
+                                        wallet.getId(), userId, AccessStatus.ACTIVE)
+                                .map(access -> access.getPermission() == Permission.TRANSFER)
+                                .orElse(false))
+                .map(this::convertToResponse)
+                .toList();
+    }
+
     // 5. Get a particular accessible wallet
     @Override
     @Transactional(readOnly = true)
@@ -116,7 +133,7 @@ public class WalletServiceImpl implements WalletService {
                 walletRepository.findAccessibleWalletById(
                         walletId, userId, AccessStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new AccessDeniedException(
                                 "Wallet not found or access denied"));
 
         return convertToResponse(wallet);
@@ -418,16 +435,17 @@ public class WalletServiceImpl implements WalletService {
         return convertToResponse(walletRepository.save(wallet));
     }
 
-    // 13. Get active shared wallet members - primary owner only
+    // 13. Get active shared wallet members for the owner or an active member
     @Override
     @Transactional(readOnly = true)
     public List<WalletAccess> getSharedWalletMembers(
-            Long ownerId, Long walletId) {
+            Long requesterId, Long walletId) {
 
-        walletRepository.findByIdAndOwner_Id(walletId, ownerId)
+        walletRepository.findAccessibleWalletById(
+                walletId, requesterId, AccessStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Only the primary owner can view shared members"));
+                        new AccessDeniedException(
+                                "Wallet not found or access denied"));
 
         return walletAccessRepository
                 .findByWallet_IdAndAccessStatus(

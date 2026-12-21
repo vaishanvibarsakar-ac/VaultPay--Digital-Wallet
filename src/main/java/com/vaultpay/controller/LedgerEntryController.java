@@ -10,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.vaultpay.dto.LedgerEntryResponse;
 import com.vaultpay.dto.PageResponseDTO;
 import com.vaultpay.entity.LedgerEntryType;
+import com.vaultpay.security.CustomUserDetails;
 import com.vaultpay.service.LedgerService;
 
 import lombok.RequiredArgsConstructor;
@@ -39,11 +41,13 @@ public class LedgerEntryController {
 			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime to,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size,
-			Model model) {
+			Model model,
+			@AuthenticationPrincipal CustomUserDetails userDetails) {
 		
 		Pageable pageable = createPageable(page, size);
 		PageResponseDTO<LedgerEntryResponse> pageData = ledgerService.getWalletLedgerEntries(authentication.getName(), walletId, entryType, from, to, pageable);
-		
+
+		model.addAttribute("userId", userDetails.getUserId());
 		model.addAttribute("walletId", walletId);
         model.addAttribute("entryType", entryType);
         model.addAttribute("from", from);
@@ -60,20 +64,34 @@ public class LedgerEntryController {
 	}
 	
 	@GetMapping("/{id}")
-	public String getLedgerEntryById(Authentication authentication, @PathVariable Long id, Model model) {
+	public String getLedgerEntryById(
+			Authentication authentication,
+			@AuthenticationPrincipal CustomUserDetails userDetails,
+			@PathVariable Long id,
+			Model model) {
 		
 		LedgerEntryResponse ledgerEntry = ledgerService.getLedgerEntryById(authentication.getName(), id);
-		
+
+		model.addAttribute("userId", userDetails.getUserId());
+		model.addAttribute("walletId", ledgerEntry.walletId());
 		model.addAttribute("entry", ledgerEntry);
 		
 		return "ledger/detail";
 	}
 	
 	@GetMapping("/transaction/{referenceNumber}")
-	public String getLedgerEntriesByTransaction(Authentication authentication, @PathVariable String referenceNumber, Model model) {
+	public String getLedgerEntriesByTransaction(
+			Authentication authentication,
+			@AuthenticationPrincipal CustomUserDetails userDetails,
+			@PathVariable String referenceNumber,
+			Model model) {
 		
 		List<LedgerEntryResponse> entries = ledgerService.getLedgerEntriesByTransaction(authentication.getName(), referenceNumber);
-		
+
+		model.addAttribute("userId", userDetails.getUserId());
+		if (!entries.isEmpty()) {
+			model.addAttribute("walletId", entries.get(0).walletId());
+		}
 		model.addAttribute("referenceNumber", referenceNumber);
 		model.addAttribute("entries", entries);
 		

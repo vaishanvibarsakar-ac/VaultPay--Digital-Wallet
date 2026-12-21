@@ -1,13 +1,12 @@
 
 package com.vaultpay.controller;
 
-import java.util.Collections;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.vaultpay.dto.TopUpRequest;
 import com.vaultpay.dto.WalletResponse;
@@ -16,6 +15,8 @@ import com.vaultpay.dto.UpdateWalletCurrencyRequest;
 import com.vaultpay.dto.UpdateWalletStatusRequest;
 import com.vaultpay.dto.UpdateWalletPermissionRequest;
 import com.vaultpay.entity.WalletAccess;
+import com.vaultpay.security.CustomUserDetails;
+import com.vaultpay.service.TransactionService;
 import com.vaultpay.service.WalletService;
 
 import jakarta.validation.Valid;
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class WalletPageController {
 
     private final WalletService walletService;
+    private final TransactionService transactionService;
 
     // 1. Wallet Dashboard
     @GetMapping("/dashboard/{userId}")
@@ -37,7 +39,9 @@ public class WalletPageController {
 
         model.addAttribute("userId", userId);
         model.addAttribute("wallet", wallet);
-        model.addAttribute("transactions", Collections.emptyList());
+        model.addAttribute(
+                "transactions",
+                transactionService.getRecentWalletTransactions(wallet.getWalletId()));
 
         return "dashboard";
     }
@@ -60,13 +64,16 @@ public class WalletPageController {
     public String showDetails(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
+        Long requesterId = userDetails.getUserId();
         WalletResponse wallet =
-                walletService.getWalletById(userId, walletId);
+                walletService.getWalletById(requesterId, walletId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
+        model.addAttribute("isOwner", wallet.getUserId().equals(requesterId));
 
         return "details";
     }
@@ -232,17 +239,20 @@ public class WalletPageController {
     public String showSharedMembers(
             @PathVariable Long userId,
             @PathVariable Long walletId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
+        Long requesterId = userDetails.getUserId();
         WalletResponse wallet =
-                walletService.getWalletById(userId, walletId);
+                walletService.getWalletById(requesterId, walletId);
 
         java.util.List<WalletAccess> members =
-                walletService.getSharedWalletMembers(userId, walletId);
+                walletService.getSharedWalletMembers(requesterId, walletId);
 
-        model.addAttribute("userId", userId);
+        model.addAttribute("userId", requesterId);
         model.addAttribute("wallet", wallet);
         model.addAttribute("members", members);
+        model.addAttribute("isOwner", wallet.getUserId().equals(requesterId));
 
         return "shared-members";
     }
@@ -253,22 +263,24 @@ public class WalletPageController {
             @PathVariable Long userId,
             @PathVariable Long walletId,
             @PathVariable Long targetUserId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute("permissionRequest")
             UpdateWalletPermissionRequest request,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = userDetails.getUserId();
         try {
             if (bindingResult.hasErrors()) {
                 redirectAttributes.addFlashAttribute(
                         "errorMessage", "Please select a valid permission.");
 
                 return "redirect:/wallet/shared-members/"
-                        + userId + "/" + walletId;
+                        + requesterId + "/" + walletId;
             }
 
             walletService.updateSharedWalletPermission(
-                    userId, walletId, targetUserId, request);
+                    requesterId, walletId, targetUserId, request);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Member permission updated successfully!");
@@ -278,7 +290,7 @@ public class WalletPageController {
                     "errorMessage", ex.getMessage());
         }
 
-        return "redirect:/wallet/shared-members/" + userId + "/" + walletId;
+        return "redirect:/wallet/shared-members/" + requesterId + "/" + walletId;
     }
 
     
@@ -357,11 +369,13 @@ public class WalletPageController {
             @PathVariable Long userId,
             @PathVariable Long walletId,
             @PathVariable Long targetUserId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             RedirectAttributes redirectAttributes) {
 
+        Long requesterId = userDetails.getUserId();
         try {
             walletService.revokeWalletAccess(
-                    userId, walletId, targetUserId);
+                    requesterId, walletId, targetUserId);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage", "Wallet access revoked successfully!");
@@ -371,7 +385,7 @@ public class WalletPageController {
                     "errorMessage", ex.getMessage());
         }
 
-        return "redirect:/wallet/shared-members/" + userId + "/" + walletId;
+        return "redirect:/wallet/shared-members/" + requesterId + "/" + walletId;
     }
     
     

@@ -95,8 +95,8 @@
             <th>Member Name</th>
             <th>Email</th>
             <th>Current Permission</th>
-            <th>Update Permission</th>
-            <th>Revoke Access</th>
+            <th th:if="${isOwner}">Update Permission</th>
+            <th th:if="${isOwner}">Revoke Access</th>
         </tr>
         </thead>
 
@@ -111,7 +111,7 @@
 
             <td th:text="${member.permission}"></td>
 
-            <td>
+            <td th:if="${isOwner}">
                 <form
                     th:action="@{/wallet/permission/{userId}/{walletId}/{targetUserId}
                     (userId=${userId}, walletId=${wallet.walletId},
@@ -139,7 +139,7 @@
                 </form>
             </td>
 
-            <td>
+            <td th:if="${isOwner}">
                 <form
                     th:action="@{/wallet/revoke/{userId}/{walletId}/{targetUserId}
                     (userId=${userId}, walletId=${wallet.walletId},
