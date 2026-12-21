@@ -101,6 +101,18 @@ public class AdminServiceImpl implements AdminService {
 
 	@Override
 	@Transactional
+	public void deactivateUser(Long userId) {
+		User user = getCustomer(userId);
+
+		if (user.getStatus() == UserStatus.INACTIVE) {
+			return;
+		}
+
+		user.setStatus(UserStatus.INACTIVE);
+	}
+
+	@Override
+	@Transactional
 	public Long blockWallet(Long walletId) {
 		Wallet wallet = getWallet(walletId);
 

@@ -21,6 +21,8 @@ public interface WalletService {
 
     List<WalletResponse> getAccessibleWallets(Long userId);
 
+    List<WalletResponse> getTransferableWallets(Long userId);
+
     WalletResponse getWalletById(Long userId, Long walletId);
 
     WalletResponse topUpWallet(
@@ -43,7 +45,7 @@ public interface WalletService {
             UpdateWalletStatusRequest request);
 
     List<WalletAccess> getSharedWalletMembers(
-            Long ownerId, Long walletId);
+            Long requesterId, Long walletId);
 
     void updateSharedWalletPermission(
             Long ownerId, Long walletId, Long targetUserId,

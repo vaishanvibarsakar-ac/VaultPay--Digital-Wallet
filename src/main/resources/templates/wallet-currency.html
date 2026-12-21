@@ -70,6 +70,7 @@
             <option value="EUR">EUR - Euro</option>
             <option value="GBP">GBP - British Pound</option>
         </select>
+        <p class="error" th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}"></p>
 
         <button type="submit">Update Currency</button>
     </form>

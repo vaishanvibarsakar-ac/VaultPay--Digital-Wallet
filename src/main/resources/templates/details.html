@@ -115,6 +115,7 @@
                     <!-- Manage Currency -->
                     <a th:href="@{/wallet/currency/{userId}/{walletId}
                          (userId=${userId}, walletId=${wallet.walletId})}"
+                       th:if="${isOwner}"
                        class="btn btn-outline-primary">
                         Manage Currency
                     </a>
@@ -122,6 +123,7 @@
                     <!-- Manage Status -->
                     <a th:href="@{/wallet/status/{userId}/{walletId}
                          (userId=${userId}, walletId=${wallet.walletId})}"
+                       th:if="${isOwner}"
                        class="btn btn-outline-warning">
                         Manage Status
                     </a>
@@ -129,6 +131,7 @@
                     <!-- Share Wallet -->
                     <a th:href="@{/wallet/share/{userId}/{walletId}
                          (userId=${userId}, walletId=${wallet.walletId})}"
+                       th:if="${isOwner}"
                        class="btn btn-outline-info">
                         Share Wallet
                     </a>

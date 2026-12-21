@@ -15,9 +15,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.vaultpay.dto.AdminUserDetails;
 import com.vaultpay.dto.AdminUserListItem;
+import com.vaultpay.dto.LedgerEntryResponse;
 import com.vaultpay.dto.PageResponseDTO;
 import com.vaultpay.entity.UserStatus;
 import com.vaultpay.service.AdminService;
+import com.vaultpay.service.LedgerService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class AdminController {
 
 	private final AdminService adminService;
+	private final LedgerService ledgerService;
 
 	@GetMapping("/dashboard")
 	public String dashboard(Model model) {
@@ -62,10 +65,53 @@ public class AdminController {
 	}
 
 	@GetMapping("/users/{userId}")
-	public String userDetails(@PathVariable Long userId, Model model) {
+	public String userDetails(
+			@PathVariable Long userId,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size,
+			Model model) {
+
+		int safePage = Math.max(page, 0);
+		int safeSize = Math.min(Math.max(size, 1), 100);
+		Pageable pageable = PageRequest.of(
+				safePage,
+				safeSize,
+				Sort.by(Sort.Direction.DESC, "createdAt")
+						.and(Sort.by(Sort.Direction.DESC, "id")));
+
 		AdminUserDetails user = adminService.getUserDetails(userId);
+		PageResponseDTO<LedgerEntryResponse> ledger =
+				ledgerService.getUserLedgerEntriesForAdmin(userId, pageable);
+
 		model.addAttribute("user", user);
+		model.addAttribute("ledgerEntries", ledger.content());
+		model.addAttribute("currentPage", ledger.page());
+		model.addAttribute("pageSize", ledger.size());
+		model.addAttribute("totalElements", ledger.totalElements());
+		model.addAttribute("totalPages", ledger.totalPages());
+		model.addAttribute("lastPage", ledger.last());
 		return "admin/user-detail";
+	}
+
+	@PostMapping({"/users/delete", "/users/{userId}/delete"})
+	public String deleteUser(
+			@RequestParam(required = false) Long id,
+			@PathVariable(required = false) Long userId,
+			RedirectAttributes redirectAttributes) {
+		Long resolvedUserId = id != null ? id : userId;
+		if (resolvedUserId == null) {
+			redirectAttributes.addFlashAttribute("errorMessage", "User ID is required.");
+			return "redirect:/admin/users";
+		}
+
+		try {
+			adminService.deactivateUser(resolvedUserId);
+			redirectAttributes.addFlashAttribute("successMessage", "Customer deleted successfully.");
+		} catch (RuntimeException ex) {
+			redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+		}
+
+		return "redirect:/admin/users";
 	}
 
 	@PostMapping("/users/{userId}/block")

@@ -18,4 +18,6 @@ public interface TransactionService {
     List<TransactionResponseDTO> getMyTransactions(Long userId);
 
     List<TransactionResponseDTO> getWalletTransactions(Long walletId);
+
+    List<TransactionResponseDTO> getRecentWalletTransactions(Long walletId);
 }

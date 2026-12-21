@@ -90,7 +90,8 @@
 
 
                     <!-- Add Money Button -->
-                    <a th:href="@{/wallet/add-money}"
+                    <a th:href="@{/wallet/add-money/{userId}/{walletId}
+                       (userId=${userId}, walletId=${wallet.walletId})}"
                        class="btn btn-light mt-3">
 
                         + Add Money

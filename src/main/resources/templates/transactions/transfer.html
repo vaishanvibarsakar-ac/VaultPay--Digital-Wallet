@@ -14,13 +14,7 @@
 
 <body class="bg-light">
 
-	<!-- Navigation Bar -->
-	<nav class="navbar navbar-dark bg-primary">
-		<div class="container">
-			<a class="navbar-brand fw-bold" href="#">VaultPay</a> <span
-				class="text-white">Money Transfer</span>
-		</div>
-	</nav>
+	<div th:replace="~{fragments/navbar :: navbar}"></div>
 
 	<div class="container mt-5">
 
@@ -35,26 +29,38 @@
 				<!-- Error Message -->
 				<div class="alert alert-danger" th:if="${errorMessage}"
 					th:text="${errorMessage}"></div>
+				<div class="alert alert-warning"
+					th:if="${#lists.isEmpty(transferableWallets)}">
+					You don't have an active wallet with transfer permission.
+				</div>
 
-				<form th:action="@{/transactions/transfer}" method="post">
+				<form th:action="@{/transactions/transfer}" th:object="${transferRequest}" method="post">
 
 					
 
 					<!-- Idempotency Key -->
-					<input type="hidden" name="idempotencyKey"
-						th:value="${idempotencyKey}">
+					<input type="hidden" th:field="*{idempotencyKey}">
 
-					<!-- Source Wallet ID -->
+					<!-- Transferable Source Wallets -->
 					<div class="mb-3">
-						<label class="form-label"> Sender Wallet ID </label> <input
-							type="number" name="sourceWalletId" class="form-control"
-							placeholder="Enter your wallet ID" required>
+						<label for="sourceWalletId" class="form-label">From Wallet</label>
+						<select id="sourceWalletId" th:field="*{sourceWalletId}"
+							class="form-select" required>
+							<option value="">-- Select Wallet --</option>
+							<option th:each="w : ${transferableWallets}"
+								th:value="${w.walletId}"
+								th:text="${(w.userId == userId ? 'Personal wallet' : 'Shared wallet')
+									+ ' #' + w.walletId + ' - ' + w.currency + ' ' + w.balance}">
+							</option>
+						</select>
+						<div class="text-danger" th:if="${#fields.hasErrors('sourceWalletId')}"
+							th:errors="*{sourceWalletId}"></div>
 					</div>
 
 					<!-- Beneficiary Dropdown -->
 					<div class="mb-3">
 						<label class="form-label"> Select Beneficiary </label> <select
-							name="recipientUserId" class="form-select" required>
+							th:field="*{recipientUserId}" class="form-select" required>
 
 							<option value="">-- Select Beneficiary --</option>
 
@@ -63,17 +69,20 @@
 							</option>
 
 						</select>
+						<div class="text-danger" th:if="${#fields.hasErrors('recipientUserId')}" th:errors="*{recipientUserId}"></div>
 					</div>
 
 					<!-- Amount -->
 					<div class="mb-3">
 						<label class="form-label"> Transfer Amount </label> <input
-							type="number" name="amount" class="form-control"
+							type="number" th:field="*{amount}" class="form-control"
 							placeholder="Enter amount" min="0.01" step="0.01" required>
+							<div class="text-danger" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
 					</div>
 
 					<!-- Submit Button -->
-					<button type="submit" class="btn btn-success w-100">
+					<button type="submit" class="btn btn-success w-100"
+						th:disabled="${#lists.isEmpty(transferableWallets)}">
 						Transfer Money</button>
 
 				</form>
