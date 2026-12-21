@@ -85,6 +85,16 @@ public class LedgerServiceImpl implements LedgerService {
 	}
 
 	@Override
+	public PageResponseDTO<LedgerEntryResponse> getUserLedgerEntriesForAdmin(
+			Long userId, Pageable pageable) {
+
+		Page<LedgerEntry> page =
+				ledgerEntryRepository.findAllByWalletOwnerIdForAdmin(userId, pageable);
+
+		return PageResponseDTO.from(page.map(this::toResponse));
+	}
+
+	@Override
 	@Transactional
 	public LedgerEntry recordCredit(
 			Transaction transaction, Wallet wallet, BigDecimal amount, BigDecimal balanceAfter) {

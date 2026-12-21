@@ -25,6 +25,9 @@ public interface LedgerService {
 	PageResponseDTO<LedgerEntryResponse> getAllLedgerEntriesForAdmin(Long walletId, Long transactionId,
 			String referenceCode, LedgerEntryType entryType, LocalDateTime from, LocalDateTime to, Pageable pageable);
 
+	PageResponseDTO<LedgerEntryResponse> getUserLedgerEntriesForAdmin(
+			Long userId, Pageable pageable);
+
 	LedgerEntry recordCredit(
             Transaction transaction, Wallet wallet, BigDecimal amount, BigDecimal balanceAfter);
 

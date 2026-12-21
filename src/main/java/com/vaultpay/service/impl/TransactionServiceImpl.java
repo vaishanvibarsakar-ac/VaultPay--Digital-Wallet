@@ -280,6 +280,17 @@ public class TransactionServiceImpl implements TransactionService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<TransactionResponseDTO> getRecentWalletTransactions(Long walletId) {
+        return transactionRepository
+                .findTop5BySourceWallet_IdOrDestinationWallet_IdOrderByCreatedAtDesc(
+                        walletId, walletId)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
     // Convert Transaction Entity into DTO
     private TransactionResponseDTO convertToDTO(Transaction transaction) {
 

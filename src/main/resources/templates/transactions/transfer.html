@@ -29,6 +29,10 @@
 				<!-- Error Message -->
 				<div class="alert alert-danger" th:if="${errorMessage}"
 					th:text="${errorMessage}"></div>
+				<div class="alert alert-warning"
+					th:if="${#lists.isEmpty(transferableWallets)}">
+					You don't have an active wallet with transfer permission.
+				</div>
 
 				<form th:action="@{/transactions/transfer}" th:object="${transferRequest}" method="post">
 
@@ -36,6 +40,22 @@
 
 					<!-- Idempotency Key -->
 					<input type="hidden" th:field="*{idempotencyKey}">
+
+					<!-- Transferable Source Wallets -->
+					<div class="mb-3">
+						<label for="sourceWalletId" class="form-label">From Wallet</label>
+						<select id="sourceWalletId" th:field="*{sourceWalletId}"
+							class="form-select" required>
+							<option value="">-- Select Wallet --</option>
+							<option th:each="w : ${transferableWallets}"
+								th:value="${w.walletId}"
+								th:text="${(w.userId == userId ? 'Personal wallet' : 'Shared wallet')
+									+ ' #' + w.walletId + ' - ' + w.currency + ' ' + w.balance}">
+							</option>
+						</select>
+						<div class="text-danger" th:if="${#fields.hasErrors('sourceWalletId')}"
+							th:errors="*{sourceWalletId}"></div>
+					</div>
 
 					<!-- Beneficiary Dropdown -->
 					<div class="mb-3">
@@ -61,7 +81,8 @@
 					</div>
 
 					<!-- Submit Button -->
-					<button type="submit" class="btn btn-success w-100">
+					<button type="submit" class="btn btn-success w-100"
+						th:disabled="${#lists.isEmpty(transferableWallets)}">
 						Transfer Money</button>
 
 				</form>

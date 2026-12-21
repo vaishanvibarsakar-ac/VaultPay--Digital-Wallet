@@ -85,4 +85,19 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long>{
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to,
             Pageable pageable);
+
+	@Query(
+			value = """
+					SELECT le FROM LedgerEntry le
+					JOIN FETCH le.transaction t
+					JOIN FETCH le.wallet w
+					WHERE w.owner.id = :userId
+					""",
+			countQuery = """
+					SELECT COUNT(le) FROM LedgerEntry le
+					WHERE le.wallet.owner.id = :userId
+					""")
+	Page<LedgerEntry> findAllByWalletOwnerIdForAdmin(
+			@Param("userId") Long userId,
+			Pageable pageable);
 }

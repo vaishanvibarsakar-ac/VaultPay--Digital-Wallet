@@ -66,14 +66,17 @@ public class TransactionController {
 	public String showTransferPage( @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
 		Long userId = userDetails.getUserId();
 		List<BeneficiaryResponseDTO> beneficiaries = beneficiaryService.getMyBeneficiaries(userId);
-		Long sourceWalletId = walletService.getWalletDetails(userId).getWalletId();
+		var transferableWallets = walletService.getTransferableWallets(userId);
 
 		model.addAttribute("beneficiaries", beneficiaries);
+		model.addAttribute("transferableWallets", transferableWallets);
 		model.addAttribute("userId", userId);
 		model.addAttribute("wallet", walletService.getWalletDetails(userId));
 		if (!model.containsAttribute("transferRequest")) {
 			TransferRequest transferRequest = new TransferRequest();
-			transferRequest.setSourceWalletId(sourceWalletId);
+			if (!transferableWallets.isEmpty()) {
+				transferRequest.setSourceWalletId(transferableWallets.get(0).getWalletId());
+			}
 			transferRequest.setIdempotencyKey(UUID.randomUUID().toString());
 			model.addAttribute("transferRequest", transferRequest);
 		}
@@ -95,16 +98,15 @@ public class TransactionController {
 		Long userId = userDetails.getUserId();
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("beneficiaries", beneficiaryService.getMyBeneficiaries(userId));
+			model.addAttribute("transferableWallets", walletService.getTransferableWallets(userId));
 			model.addAttribute("userId", userId);
 			model.addAttribute("wallet", walletService.getWalletDetails(userId));
 			return "transactions/transfer";
 		}
 		try {
-			Long sourceWalletId = walletService.getWalletDetails(userId).getWalletId();
-
 			TransactionResponseDTO response = transactionService.transferMoney(
 					userId,
-					sourceWalletId,
+					request.getSourceWalletId(),
 					request.getRecipientUserId(),
 					request.getAmount(),
 					request.getIdempotencyKey());
