@@ -16,32 +16,40 @@
 
         <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-        <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+        <form th:action="@{/register}" th:object="${registerRequest}" method="post">
             <div class="mb-3">
                 <label for="fullName" class="form-label">Full Name</label>
                 <input id="fullName" type="text" th:field="*{fullName}"
-                       class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                       class="form-control" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
             </div>
 
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input id="email" type="email" th:field="*{email}"
-                       class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                       class="form-control" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
             </div>
 
             <div class="mb-3">
                 <label for="phone" class="form-label">Phone</label>
-                <input id="phone" type="text" th:field="*{phone}"
-                       class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                <input id="phone" type="tel" th:field="*{phone}"
+                       class="form-control" inputmode="numeric" minlength="10" maxlength="15"
+                       pattern="[0-9]{10,15}" title="Enter 10 to 15 digits." required
+                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
             </div>
 
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <input id="password" type="password" th:field="*{password}"
-                       class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                       class="form-control" minlength="6" maxlength="100"
+                       pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{6,100}"
+                       title="Use 6 to 100 letters and numbers, including at least one letter and one number."
+                       required
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
 

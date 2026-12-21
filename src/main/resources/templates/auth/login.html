@@ -17,18 +17,20 @@
         <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
         <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-        <form th:action="@{/login}" th:object="${loginRequest}" method="post" novalidate>
+        <form th:action="@{/login}" th:object="${loginRequest}" method="post">
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input id="email" type="email" th:field="*{email}"
-                       class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                       class="form-control" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
             </div>
 
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <input id="password" type="password" th:field="*{password}"
-                       class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                       class="form-control" required
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
 
